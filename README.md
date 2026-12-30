@@ -8,6 +8,7 @@ doing. Press it again and you are back in the app you came from.
 [Website](https://alvar01o.github.io/guakaro/) ·
 [Install](#install) ·
 [Shortcuts](#shortcuts) ·
+[Projects](#projects) ·
 [Contributing](CONTRIBUTING.md) ·
 [Releases](https://github.com/Alvar01o/guakaro/releases)
 
@@ -21,7 +22,7 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 
 ## Features
 
-- **Slides in** from the edge of the screen, and drag its border to change the height.
+- **Slides in** from the edge of the screen. Drag its border to change the height.
 - **Global shortcut**, without asking for the Accessibility or Input Monitoring permissions.
 - **Gives the focus back** to the previous app when it hides.
 - **Tabs and split panes**, restored the next time you open it.
@@ -29,7 +30,7 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 - **Mac shortcuts**: <kbd>⌘T</kbd>, <kbd>⌘D</kbd>, <kbd>⌘W</kbd>, <kbd>⌘C</kbd>, <kbd>⌘V</kbd>…
 - **Your style**: dozens of color palettes, transparency, background image and fonts.
 - **Follows the dark mode** of the system.
-- **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects)
+- **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects).
 - **Scriptable** from the command line.
 
 ![The appearance preferences](docs/images/preferences.png)
@@ -52,11 +53,11 @@ brew install alvar01o/tap/guakaro
 guakaro
 ```
 
-`guakaro` starts the app in the background, shows the terminal and gives you the prompt back. After
-that, press the shortcut you chose, <kbd>F12</kbd> by default, or run `guakaro` again to show or hide it.
+`guakaro` starts the app in the background, shows the terminal and gives you the prompt back. The
+first time, a window helps you to choose the shortcut and whether to open Guakaro when you log in.
 
-Guakaro has no Dock icon: look for it in the menu bar. To start it when you log in, turn on **Start
-Guakaro at login** in the preferences.
+After that, press the shortcut or run `guakaro` again to show or hide the terminal. Guakaro has no
+Dock icon: look for the cat in the menu bar.
 
 ### Update
 
@@ -84,8 +85,8 @@ See the [contributing guide](CONTRIBUTING.md#set-up-the-project).
 
 ## Shortcuts
 
-Press <kbd>F12</kbd> to show or hide the terminal. On most Mac keyboards that is
-<kbd>fn</kbd>+<kbd>F12</kbd>. Every shortcut can be changed in the preferences.
+Press <kbd>F12</kbd>, or the shortcut you chose, to show or hide the terminal. On most Mac keyboards
+that is <kbd>fn</kbd>+<kbd>F12</kbd>. Every shortcut can be changed in the preferences.
 
 | Shortcut | Action |
 | --- | --- |
@@ -109,6 +110,8 @@ The `guakaro` command controls the running instance:
 guakaro                          # Show or hide the terminal
 guakaro -n ~/projects            # Open a tab in a directory
 guakaro -e "npm run dev"         # Run a command in a new tab
+guakaro .                        # Open the project in this directory, or a tab if there is none
+guakaro -r "server"              # Rename the tab it runs in
 guakaro --split-vertical 50      # Split the current pane
 guakaro --help                   # Everything else
 ```
@@ -117,6 +120,9 @@ guakaro --help                   # Everything else
 
 The settings and the saved tabs are in `~/.config/guakaro`. Use `guakaro --save-preferences FILE`
 and `guakaro --restore-preferences FILE` to move them to another Mac.
+
+The window does not slide if **Reduce motion** is on in the accessibility settings of macOS. You can
+also turn it off in the preferences, under **Main Window**.
 
 With a background image, the transparency setting controls how much of the image is visible. Remove
 the image to see the desktop through the terminal.
@@ -143,11 +149,22 @@ tabs:
 Then run `guakaro .` in that folder. If the project is already open, it takes you to its tabs.
 
 The first time, Guakaro shows you the commands and asks before running them, and it asks again if the
-file changes. You can also open the tabs without running anything.
+file changes. You can also open the tabs without running anything. After restarting Guakaro the tabs
+are still there, and `guakaro .` runs their commands again.
+
+| Option | Where | Meaning |
+| --- | --- | --- |
+| `name` | Tab | Title. By default, the first command or the name of the folder |
+| `color` | Tab | Color of the dot next to the title, like `red` or `"#ff8800"` |
+| `layout` | Tab | `columns`, side by side, or `rows` |
+| `panes` | Tab | Up to 12 panes: a command, nothing, or `command` and `directory` |
+| `command` | Tab or pane | A single line to run in the shell |
+| `directory` | Tab or pane | Relative to the file or, in a pane, to the folder of its tab |
 
 ## Known limitations
 
 - There is no self-contained app to download yet.
+- It has not been tested with several monitors.
 - Separate tabs for each space are not available.
 - Notifications are shown on behalf of Script Editor.
 - It is only meant for macOS. Use [Guake](https://github.com/Guake/guake) on Linux.
