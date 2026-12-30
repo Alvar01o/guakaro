@@ -1,9 +1,9 @@
 <img src="docs/images/logo.png" width="112" alt="A cat whose tail is a terminal prompt">
 
-# Guakaro
+# Guakaro: drop-down terminal for Mac
 
-**A drop-down terminal for macOS.** Press a key and your terminal slides in over whatever you are
-doing. Press it again and you are back in the app you came from.
+**A Quake-style drop-down terminal for macOS, ported from Guake.** Press a key and your terminal slides
+in over whatever you are doing. Press it again and you are back in the app you came from.
 
 [Website](https://alvar01o.github.io/guakaro/) ·
 [Install](#install) ·
@@ -15,8 +15,9 @@ doing. Press it again and you are back in the app you came from.
 
 ![Guakaro slides in over the desktop when a key is pressed](docs/images/guakaro.gif)
 
-Guakaro is a macOS port of [Guake](https://github.com/Guake/guake), the drop-down terminal for
-GNOME. It is an independent project, not affiliated with or endorsed by the Guake team.
+[Guake](https://github.com/Guake/guake), the drop-down terminal for GNOME, has no version for the Mac.
+Guakaro is [Guake for Mac](https://alvar01o.github.io/guakaro/guake-for-mac.html): an independent
+port, not affiliated with or endorsed by the Guake team.
 
 > [!NOTE]
 > This is an early version. It has only been tested on macOS 26 with Apple Silicon.
