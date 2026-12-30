@@ -34,7 +34,7 @@ def refresh(enabled):
         return
     agent = {
         "Label": LABEL,
-        "ProgramArguments": [python_path(), "-m", "guake.main"],
+        "ProgramArguments": [python_path(), "-I", "-m", "guake.main"],
         "RunAtLoad": True,
         "ProcessType": "Interactive",
         "EnvironmentVariables": {"PATH": os.environ.get("PATH", os.defpath)},

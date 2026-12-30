@@ -222,7 +222,7 @@ def test_login_item(tmp_path, monkeypatch):
     assert not login_item.agent_file().exists()
     login_item.refresh(True)
     agent = plistlib.loads(login_item.agent_file().read_bytes())
-    assert agent["ProgramArguments"] == [sys.executable, "-m", "guake.main"]
+    assert agent["ProgramArguments"] == [sys.executable, "-I", "-m", "guake.main"]
     login_item.refresh(False)
     assert not login_item.agent_file().exists()
 
@@ -308,3 +308,29 @@ def test_status_item_follows_the_menu_bar():
         assert not application.setup_status_item("/does/not/exist.png", 18)
     finally:
         icon.set_visible(False)
+
+
+def test_start_detached_ignores_the_code_of_the_shell(monkeypatch, tmp_path):
+    # https://github.com/Guake/guake/issues/909
+    popen = {}
+
+    def fake_popen(command, **options):
+        popen.update(options, command=command)
+        raise OSError
+
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    with monkeypatch.context() as patch:
+        patch.setattr(launcher.subprocess, "Popen", fake_popen)
+        with pytest.raises(OSError):
+            launcher.start_detached()
+    assert "PYTHONPATH" not in popen["env"]
+    (tmp_path / "uuid.py").write_text("print('wrong code')")
+    output = subprocess.run(
+        [*popen["command"], "--version"],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert "wrong code" not in output

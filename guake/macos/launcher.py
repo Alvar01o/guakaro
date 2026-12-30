@@ -36,7 +36,7 @@ def start_detached(run_startup_script=True):
     """Start Guakaro in the background and wait until it accepts requests."""
     arguments = [] if run_startup_script else ["--no-startup-script"]
     process = subprocess.Popen(  # pylint: disable=consider-using-with
-        [sys.executable, "-m", "guake.main", *arguments],
+        [sys.executable, "-I", "-m", "guake.main", *arguments],
         cwd=os.path.expanduser("~"),
         env={name: os.environ[name] for name in ENVIRONMENT if name in os.environ},
         stdin=subprocess.DEVNULL,

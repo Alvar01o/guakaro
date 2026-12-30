@@ -267,6 +267,8 @@ class FullscreenManager:
             if self.guake and self.guake.notebook_manager:
                 v = self.settings.general.get_boolean("window-tabbar")
                 self.guake.notebook_manager.set_notebooks_tabbar_visible(v)
+                for notebook in self.guake.notebook_manager.iter_notebooks():
+                    notebook.hide_tabbar_if_one_tab()
 
 
 class RectCalculator:

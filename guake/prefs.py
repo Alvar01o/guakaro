@@ -695,6 +695,7 @@ class PrefsDialog(SimpleGladeApp):
         # window cleanup handler
         self.window = self.get_widget("config-window")
         self.get_widget("config-window").connect("destroy", self.on_destroy)
+        self.make_pages_scrollable()
 
         # images
         ipath = pixmapfile("guake-notification.png")
@@ -806,7 +807,30 @@ class PrefsDialog(SimpleGladeApp):
         window in the desktop.
         """
         self.get_widget("config-window").show_all()
+        self.fit_in_monitor()
         self.get_widget("config-window").present()
+
+    def make_pages_scrollable(self):
+        """Allow the window to be smaller than its longest page"""
+        notebook = self.get_widget("tabs")
+        notebook.set_scrollable(True)
+        for index in range(notebook.get_n_pages()):
+            page = notebook.get_nth_page(index)
+            label = notebook.get_tab_label(page)
+            notebook.remove_page(index)
+            scrolled = Gtk.ScrolledWindow()
+            scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            scrolled.set_propagate_natural_height(True)
+            scrolled.add(page)
+            scrolled.show_all()
+            notebook.insert_page(scrolled, label, index)
+
+    def fit_in_monitor(self):
+        window = self.get_widget("config-window")
+        monitor = window.get_display().get_monitor_at_window(window.get_window())
+        if monitor is not None:
+            _minimum, natural = window.get_preferred_size()
+            window.resize(natural.width, min(natural.height, monitor.get_workarea().height - 40))
 
     def hide(self):
         """Calls the main window hide function."""
@@ -1447,7 +1471,8 @@ class PrefsDialog(SimpleGladeApp):
                 self.hotkey_alread_used = True
                 msg = _('The shortcut "%s" is already in use.') % html_escape(accelerator)
                 ShowableError(self.window, _("Error setting keybinding."), msg, -1)
-                raise Exception("This is ok, we just use it to break the foreach loop!")
+                return True  # stop looking
+            return False
 
         self.store.foreach(each_key)
         if self.hotkey_alread_used:

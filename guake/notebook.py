@@ -495,7 +495,8 @@ class TerminalNotebook(Gtk.Notebook):
         )
         self.set_current_page(page_num)
         if not label:
-            self.rename_page(page_num, self.guake.compute_tab_title(terminal), False)
+            title = self.guake.compute_tab_title(terminal) if terminal else _("Terminal")
+            self.rename_page(page_num, title, False)
         else:
             self.rename_page(page_num, label, user_set)
         if terminal is not None:
@@ -508,6 +509,12 @@ class TerminalNotebook(Gtk.Notebook):
         an update from the vte (eg. vte:window-title-changed)
         """
         page = self.get_nth_page(page_index)
+        if user_set and not new_text.strip():
+            # A tab without a name can not be told apart. Go back to the default one.
+            terminals = page.get_terminals()
+            new_text = self.guake.compute_tab_title(terminals[0]) if terminals else "-"
+            setattr(page, "custom_label_set", False)
+            user_set = False
         if not getattr(page, "custom_label_set", False) or user_set:
             old_label = self.get_tab_label(page)
             if isinstance(old_label, TabLabelEventBox):

@@ -4,6 +4,7 @@
 import json
 import os
 import time
+import uuid
 
 from pathlib import Path
 
@@ -13,6 +14,7 @@ import guake.guake_app
 
 from guake.common import pixmapfile
 from guake.guake_app import Guake
+from guake.main import run_startup_script
 
 
 @pytest.fixture
@@ -24,6 +26,7 @@ def g(mocker, fs):
     fs.pause()
     g = Guake()
     fs.add_real_file(pixmapfile("guake-notification.png"))
+    fs.add_real_file(pixmapfile("guakaro-menubar.png"))
     fs.resume()
     return g
 
@@ -182,6 +185,54 @@ def test_guake_save_tabs_and_restore(mocker, g, fs):
     assert nb.get_tab_text_index(2) == "python"
 
 
+def test_guake_save_tabs_is_atomic(mocker, g, fs):
+    # save_tabs must write via a temp file + os.replace so an unclean shutdown
+    # can never leave a half-written session.json. After a successful save the
+    # real file is valid JSON and no leftover temp file remains. Both the temp
+    # file and its directory are fsynced, so the rename survives power loss.
+    mocker.patch.object(g.settings.general, "get_boolean", return_value=False)
+    fsync = mocker.spy(os, "fsync")
+
+    g.save_tabs()
+
+    assert fsync.call_count == 2
+    assert os.path.exists("/foobar/session.json")
+    assert not os.path.exists("/foobar/session.json.tmp")
+    with open("/foobar/session.json", encoding="utf-8") as f:
+        config = json.load(f)
+    assert "schema_version" in config
+
+
+def test_guake_save_tabs_interrupted_keeps_old_session(mocker, g, fs):
+    # A save that dies mid-write (here: json.dump fails after a partial write)
+    # must leave the previous session.json untouched.
+    mocker.patch.object(g.settings.general, "get_boolean", return_value=False)
+    old = '{"schema_version": 1, "timestamp": 0, "workspace": {}}'
+    fs.create_file("/foobar/session.json", contents=old)
+
+    def partial_dump(obj, f, **kwargs):
+        f.write('{"schema_version": ')
+        raise OSError("simulated crash")
+
+    mocker.patch("guake.guake_app.json.dump", side_effect=partial_dump)
+
+    with pytest.raises(OSError):
+        g.save_tabs()
+
+    with open("/foobar/session.json", encoding="utf-8") as f:
+        assert f.read() == old
+
+
+def test_guake_save_tabs_filename_with_subdir(mocker, g, fs):
+    mocker.patch.object(g.settings.general, "get_boolean", return_value=False)
+    fs.create_dir("/foobar/profiles")
+
+    g.save_tabs("profiles/session.json")
+
+    assert os.path.exists("/foobar/profiles/session.json")
+    assert not os.path.exists("/foobar/profiles/session.json.tmp")
+
+
 def test_guake_hide_tab_bar_if_one_tab(mocker, g, fs):
     # Set hide-tabs-if-one-tab to True
     mocker.patch.object(g.settings.general, "get_boolean", return_value=True)
@@ -241,3 +292,88 @@ def test_guake_compute_tab_title(mocker, g, fs):
     # Avoid loading the guake.yml
     mocker.patch.object(g.settings.general, "get_boolean", return_value=False)
     assert g.compute_tab_title(vte) == "Terminal"
+
+
+# Rename Tab
+
+
+def test_rename_tab_uuid_with_split_terminals(g):
+    nb = g.get_notebook()
+    g.add_tab()
+    nb.get_nth_page(0).get_terminals()[0].get_parent().split_v()
+    terminal = nb.get_nth_page(1).get_terminals()[0]
+
+    g.rename_tab_uuid(str(terminal.get_uuid()), "renamed")
+
+    assert nb.get_tab_text_index(0) != "renamed"
+    assert nb.get_tab_text_index(1) == "renamed"
+
+
+def test_rename_tab_uuid_in_another_workspace(g):
+    nb = g.get_notebook()
+    terminal = nb.get_nth_page(0).get_terminals()[0]
+    g.notebook_manager.set_workspace(1)
+
+    g.rename_tab_uuid(str(terminal.get_uuid()), "renamed")
+
+    assert nb.get_tab_text_index(0) == "renamed"
+
+
+def test_rename_tab_uuid_unknown(g):
+    with pytest.raises(ValueError):
+        g.rename_tab_uuid(str(uuid.uuid4()), "renamed")
+
+
+# Problems reported to Guake
+
+
+def test_blank_tab_name_restores_the_default_one(mocker, g):
+    # https://github.com/Guake/guake/issues/2195
+    mocker.patch.object(g, "compute_tab_title", return_value="default")
+    nb = g.get_notebook()
+    nb.rename_page(0, "custom", True)
+    nb.rename_page(0, " ", True)
+    assert nb.get_tab_text_index(0) == "default"
+    assert not nb.get_nth_page(0).custom_label_set
+
+
+def test_restore_tab_without_name(g):
+    # https://github.com/Guake/guake/issues/2195
+    nb = g.get_notebook()
+    _box, page_num, _terminal = nb.new_page_with_focus(label="", user_set=True, empty=True)
+    assert nb.get_tab_text_index(page_num) == "Terminal"
+
+
+def test_recompute_titles_of_every_tab(mocker, g):
+    # https://github.com/Guake/guake/issues/2321
+    g.add_tab()
+    nb = g.get_notebook()
+    nb.get_nth_page(0).get_terminals()[0].get_parent().split_v()
+    mocker.patch.object(g, "compute_tab_title", side_effect=lambda terminal: str(terminal.uuid))
+    g.recompute_tabs_titles()
+    for page_num, page in enumerate(nb.iter_pages()):
+        assert nb.get_tab_text_index(page_num) in [str(t.uuid) for t in page.get_terminals()]
+
+
+def test_save_panes_not_restored_yet(g):
+    # https://github.com/Guake/guake/issues/1968
+    term = {"type": "term", "directory": "/", "custom_colors": None}
+    inner = {"type": "dual_h", "directory": None, "position": 0.3}
+    panes = [{"type": "dual_v", "directory": None, "position": 0.7}, inner, term, term, term]
+    root, _page_num, _terminal = g.get_notebook().new_page_with_focus(label="x", empty=True)
+    root.restore_box_layout(root.child, list(panes))
+    saved = []
+    root.save_box_layout(root.child, saved)
+    assert saved == panes
+
+
+@pytest.mark.parametrize("script", ["/does/not/exist", "does-not-exist --option", "'", " "])
+def test_wrong_startup_script(script):
+    # https://github.com/Guake/guake/issues/2217
+    run_startup_script(script)
+
+
+def test_startup_script_with_arguments(mocker):
+    popen = mocker.patch("guake.main.subprocess.Popen")
+    run_startup_script("tmux new -s 'my session'")
+    popen.assert_called_once_with(["tmux", "new", "-s", "my session"])

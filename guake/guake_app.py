@@ -208,6 +208,7 @@ class Guake(SimpleGladeApp):
         #     [(RootTerminalBox, TerminaBox, panes), ...]
         self.pending_restore_page_split = []
         self._failed_restore_page_split = []
+        self._save_tabs_source = None
 
         # BackgroundImageManager
         self.background_image_manager = BackgroundImageManager(self.window)
@@ -1156,11 +1157,27 @@ class Guake(SimpleGladeApp):
         if not use_vte_titles:
             return
 
-        # TODO NOTEBOOK this code only works if there is only one terminal in a
-        # page, this need to be rewritten
-        for terminal in self.get_notebook().iter_terminals():
-            page_num = self.get_notebook().page_num(terminal.get_parent())
-            self.get_notebook().rename_page(page_num, self.compute_tab_title(terminal), False)
+        for notebook in self.notebook_manager.iter_notebooks():
+            for page_num, page in enumerate(notebook.iter_pages()):
+                terminals = page.get_terminals()
+                terminal = page.last_terminal_focused
+                if terminal not in terminals:
+                    terminal = terminals[0] if terminals else None
+                if terminal is not None:
+                    notebook.rename_page(page_num, self.compute_tab_title(terminal), False)
+
+    def schedule_save_tabs(self):
+        """Save the tabs once the user stops moving a separator"""
+        if self._save_tabs_source:
+            GLib.source_remove(self._save_tabs_source)
+
+        def save():
+            self._save_tabs_source = None
+            if self.settings.general.get_boolean("save-tabs-when-changed"):
+                self.save_tabs()
+            return GLib.SOURCE_REMOVE
+
+        self._save_tabs_source = GLib.timeout_add(1000, save)
 
     def load_cwd_guake_yaml(self, vte) -> dict:
         # Read the content of .guake.yml in cwd
@@ -1265,12 +1282,13 @@ class Guake(SimpleGladeApp):
     def rename_tab_uuid(self, term_uuid, new_text, user_set=True):
         """Rename an already added tab by its UUID"""
         term_uuid = uuid.UUID(term_uuid)
-        (page_index,) = (
-            index
-            for index, t in enumerate(self.get_notebook().iter_terminals())
-            if t.get_uuid() == term_uuid
-        )
-        self.get_notebook().rename_page(page_index, new_text, user_set)
+        for notebook in self.notebook_manager.iter_notebooks():
+            for terminal in notebook.iter_terminals():
+                if terminal.get_uuid() == term_uuid:
+                    page_index = notebook.find_page_index_by_terminal(terminal)
+                    notebook.rename_page(page_index, new_text, user_set)
+                    return
+        raise ValueError(f"No terminal with UUID {term_uuid}")
 
     def get_index_from_uuid(self, term_uuid):
         term_uuid = uuid.UUID(term_uuid)
@@ -1468,8 +1486,22 @@ class Guake(SimpleGladeApp):
         if not self.get_xdg_config_directory().exists():
             self.get_xdg_config_directory().mkdir(parents=True)
         session_file = self.get_xdg_config_directory() / filename
-        with session_file.open("w", encoding="utf-8") as f:
+        # Write atomically so an unclean shutdown (crash, power loss) can never
+        # leave a half-written session file: dump to a sibling temp file, fsync
+        # it, then os.replace() onto the real path. os.replace is atomic, so a
+        # restore always sees either the previous complete file or the new one.
+        # Finally fsync the directory so the rename itself survives power loss.
+        tmp_file = session_file.with_name(f"{session_file.name}.tmp")
+        with tmp_file.open("w", encoding="utf-8") as f:
             json.dump(config, f, ensure_ascii=False, indent=4)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_file, session_file)
+        dir_fd = os.open(session_file.parent, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
         log.info("Guake tabs saved to %s", session_file)
 
     def restore_tabs(self, filename="session.json", suppress_notify=False):
