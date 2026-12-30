@@ -46,6 +46,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 from gi.repository import Vte
 
+from guake.clipboard_bridge import ClipboardBridge
 from guake.common import clamp
 from guake.globals import QUICK_OPEN_MATCHERS
 from guake.globals import TERMINAL_MATCH_EXPRS
@@ -120,6 +121,8 @@ class GuakeTerminal(Vte.Terminal):
         self.matched_value = ""
         self.font_scale_index = 0
         self._pid = None
+        # The one of the shell, even if VTE has another one because of the clipboard bridge
+        self.shell_pty = None
         self.found_link = None
         self.uuid = uuid.uuid4()
 
@@ -141,6 +144,12 @@ class GuakeTerminal(Vte.Terminal):
         self.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY)
         self.drag_dest_set_target_list(self.targets)
         self.connect("drag-data-received", self.on_drag_data_received)
+
+    @staticmethod
+    def copy_text(text):
+        """Copy a text sent by a program"""
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
+        return GLib.SOURCE_REMOVE
 
     def get_uuid(self):
         return self.uuid
@@ -420,8 +429,8 @@ class GuakeTerminal(Vte.Terminal):
             self.matched_value = matched_string[0]
 
     def on_child_exited(self, target, status, *user_data):
-        if libutempter is not None and self.get_pty() is not None:
-            libutempter.utempter_remove_record(self.get_pty().get_fd())
+        if libutempter is not None and self.shell_pty is not None:
+            libutempter.utempter_remove_record(self.shell_pty.get_fd())
 
     def on_drag_data_received(self, widget, drag_context, x, y, data, info, time):
         if info == DropTargets.URIS:
@@ -636,8 +645,12 @@ class GuakeTerminal(Vte.Terminal):
         if not isinstance(pid, int):
             raise TypeError("pid must be an int")
 
+        self.shell_pty = self.get_pty()
+        if self.guake.settings.general.get_boolean("copy-from-programs"):
+            ClipboardBridge(self, self.copy_text)
+
         if libutempter is not None:
-            libutempter.utempter_add_record(self.get_pty().get_fd(), os.uname()[1])
+            libutempter.utempter_add_record(self.shell_pty.get_fd(), os.uname()[1])
         self.pid = pid
         return pid
 

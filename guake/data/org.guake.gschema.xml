@@ -232,6 +232,12 @@
             <summary>Background image layout mode.</summary>
             <description>To select which layout mode want to use for background image.</description>
         </key>
+        <key name="background-image-opacity" type="i">
+            <range min="0" max="100"/>
+            <default>30</default>
+            <summary>Opacity of the background image.</summary>
+            <description>From 0, which hides the image, to 100, which hides the background color.</description>
+        </key>
         <key name="use-scrollbar" type="b">
             <default>true</default>
             <summary>Sets the scrollbar visibility.</summary>
@@ -341,6 +347,16 @@
             <default>false</default>
             <summary>Copy selected text if enabled.</summary>
             <description>Copy the selected text.</description>
+        </key>
+        <key name="copy-from-programs" type="b">
+            <default>false</default>
+            <summary>Let the programs copy to the clipboard.</summary>
+            <description>Allow the programs of the terminal to replace the clipboard with the OSC 52 sequence. They can never read it.</description>
+        </key>
+        <key name="notify-finished-commands" type="b">
+            <default>true</default>
+            <summary>Notify when a long command finishes.</summary>
+            <description>Show a notification when a long command finishes and its terminal is not being used.</description>
         </key>
     </schema>
     <schema id="guake.style" path="/org/guake/style/">

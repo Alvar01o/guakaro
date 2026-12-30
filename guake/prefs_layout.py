@@ -8,6 +8,7 @@ them, so that the changes of Guake in that file can still be merged.
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gdk
+from gi.repository import Gio
 from gi.repository import Gtk
 
 CSS = b"""
@@ -169,6 +170,12 @@ class Card(Gtk.Box):
         check.bind_property("sensitive", row, "sensitive", GObject.BindingFlags.SYNC_CREATE)
         return row
 
+    def add_setting(self, text, settings, key, description=None):
+        """A switch for a setting which is not in the interface of Guake"""
+        switch = Gtk.Switch()
+        settings.bind(key, switch, "active", Gio.SettingsBindFlags.DEFAULT)
+        return self.add_row(text, switch, description=description)
+
     def add_text(self, text):
         label = Gtk.Label(label=text, xalign=0, wrap=True, margin=14)
         label.set_max_width_chars(70)
@@ -194,6 +201,15 @@ class Page(Gtk.Box):
     def scale(self, name):
         scale = self.get(name)
         scale.set_size_request(self.SCALE_WIDTH, -1)
+        return scale
+
+    def percentage(self, scale):
+        """Show the value of a scale from 0 to 100"""
+        scale.set_size_request(self.SCALE_WIDTH + 40, -1)
+        scale.set_digits(0)
+        scale.set_draw_value(True)
+        scale.set_value_pos(Gtk.PositionType.RIGHT)
+        scale.connect("format-value", lambda _scale, value: f"{value:.0f} %")
         return scale
 
 

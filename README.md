@@ -31,6 +31,8 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 - **Mac shortcuts**: <kbd>⌘T</kbd>, <kbd>⌘D</kbd>, <kbd>⌘W</kbd>, <kbd>⌘C</kbd>, <kbd>⌘V</kbd>…
 - **Themes you can read**: [34 modern ones](#themes), such as Tokyo Night, Catppuccin or Rose Pine,
   with a live preview. Transparency, background image and fonts too.
+- **Tells you when a long command ends**, if you are doing something else.
+- **Copies from a server** to the clipboard of your Mac, [if you allow it](#copy-from-a-server).
 - **Follows the dark mode** of the system.
 - **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects).
 - **Scriptable** from the command line.
@@ -126,8 +128,22 @@ and `guakaro --restore-preferences FILE` to move them to another Mac.
 The window does not slide if **Reduce motion** is on in the accessibility settings of macOS. You can
 also turn it off in the preferences, under **Main Window**.
 
-With a background image, the transparency setting controls how much of the image is visible. Remove
-the image to see the desktop through the terminal.
+The background image has its own opacity, apart from the transparency of the window.
+
+### Long commands
+
+When a command takes over 10 seconds and you are not looking at its terminal, a notification tells
+you that it has finished. It works with any shell and there is nothing to set up. It does not know if
+the command failed.
+
+### Copy from a server
+
+Turn on **Let programs copy to the clipboard** in **Preferences → General**, and what you copy in vim
+or tmux on a server will be in the clipboard of your Mac. It works in the tabs that you open after
+that, with the programs which support OSC 52.
+
+It is off by default, because any program that writes in the terminal could replace what you have
+copied. No program can read your clipboard with it.
 
 ## Themes
 

@@ -377,3 +377,37 @@ def test_startup_script_with_arguments(mocker):
     popen = mocker.patch("guake.main.subprocess.Popen")
     run_startup_script("tmux new -s 'my session'")
     popen.assert_called_once_with(["tmux", "new", "-s", "my session"])
+
+
+def test_image_opacity(g):
+    manager = g.background_image_manager
+    assert manager.set_opacity(0.3, 0.9) == 0.9
+
+    manager.bg_surface = object()
+    for image in (0, 0.3, 1):
+        for color in (0, 0.5, 1):
+            alpha = manager.set_opacity(image, color)
+            # The image over the color, over what is behind the window
+            assert alpha == pytest.approx((1 - image) * color)
+            assert (1 - alpha) * manager.alpha == pytest.approx(image)
+    manager.bg_surface = None
+
+
+def test_image_looks_the_same_after_updating(g):
+    general, background = g.settings.general, g.settings.styleBackground
+    values = background.get_int("transparency"), general.get_int("background-image-opacity")
+    general.set_string("background-image-file", "/image.png")
+    background.set_int("transparency", 92)
+    general.reset("background-image-opacity")
+    g.set_image_opacity()
+    assert general.get_int("background-image-opacity") == 8
+    assert background.get_int("transparency") == 100
+
+    # Only once
+    background.set_int("transparency", 50)
+    g.set_image_opacity()
+    assert background.get_int("transparency") == 50
+    assert general.get_int("background-image-opacity") == 8
+    general.reset("background-image-file")
+    background.set_int("transparency", values[0])
+    general.set_int("background-image-opacity", values[1])

@@ -1846,6 +1846,32 @@ msgstr "Buscador:"
 msgid "Custom Search:"
 msgstr "Otro buscador:"
 
+msgid "Notification when a long command ends"
+msgstr "Notificación al acabar un comando largo"
+
+msgid "If it takes over 10 seconds and you are not looking at it"
+msgstr "Si tarda más de 10 segundos y no lo estás viendo"
+
+msgid "Let programs copy to the clipboard"
+msgstr "Permitir que los programas copien al portapapeles"
+
+msgid "Also from a server, with vim or tmux. For the new tabs (OSC 52)."
+msgstr "También desde un servidor, con vim o tmux. En las pestañas nuevas (OSC 52)."
+
+msgid "Image opacity"
+msgstr "Opacidad de la imagen"
+
+msgid "The command"
+msgstr "El comando"
+
+#, python-format
+msgid "It took %s"
+msgstr "Tardó %s"
+
+#, python-format
+msgid "%s has finished"
+msgstr "%s ha terminado"
+
 #~ msgid "key binding error"
 #~ msgstr "Error al asignar tecla"
 

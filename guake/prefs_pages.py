@@ -51,7 +51,21 @@ class GeneralPage(ControlsPage):
         self.add_section(_("Session"), card)
 
         card = Card()
-        self.switches(card, "copy_on_select", "use_audible_bell")
+        general = dialog.settings.general
+        card.add_setting(
+            _("Notification when a long command ends"),
+            general,
+            "notify-finished-commands",
+            _("If it takes over 10 seconds and you are not looking at it"),
+        )
+        self.switches(card, "copy_on_select")
+        card.add_setting(
+            _("Let programs copy to the clipboard"),
+            general,
+            "copy-from-programs",
+            _("Also from a server, with vim or tmux. For the new tabs (OSC 52)."),
+        )
+        self.switches(card, "use_audible_bell")
         card.add_switch(None, self.get("prompt_on_quit"))
         self.row(card, self.label("lbl_prompt_on_close_tab"), "prompt_on_close_tab")
         self.row(card, self.label("lb_search_engine"), "search_engine_select")

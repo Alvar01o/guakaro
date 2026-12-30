@@ -74,6 +74,9 @@ class GSettingHandler:
         settings.style.onChangedValue("cursor-shape", self.cursor_shape_changed)
         settings.general.onChangedValue("background-image-file", self.background_image_file_changed)
         settings.general.onChangedValue(
+            "background-image-opacity", self.background_image_opacity_changed
+        )
+        settings.general.onChangedValue(
             "background-image-layout-mode", self.background_image_layout_mode_changed
         )
 
@@ -207,6 +210,11 @@ class GSettingHandler:
         filename = settings.get_string(key)
         if not filename or os.path.exists(filename):
             self.guake.background_image_manager.load_from_file(settings.get_string(key))
+            self.guake.set_colors_from_settings()
+
+    def background_image_opacity_changed(self, settings, key, user_data):
+        """Called when the opacity of the background image has been changed"""
+        self.guake.set_colors_from_settings()
 
     def background_image_layout_mode_changed(self, settings, key, user_data):
         """Called when the background image layout mode settings has been changed"""

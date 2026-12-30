@@ -401,6 +401,21 @@ class BackgroundImageManager:
         self.target_surface = None
         self.target_info = (-1, -1, -1)  # (width, height, model)
         self._layout_mode = layout_mode
+        self.alpha = 1
+
+    def set_opacity(self, image, color):
+        """Mix the image with the background color, which is over it, with the given opacities.
+
+        The result is the same as painting the image over the color, which can not be done because
+        the terminal paints the color and the text at the same time. Returns the opacity that the
+        color needs.
+        """
+        if not self.bg_surface:
+            return color
+        color *= 1 - image
+        self.alpha = image / (1 - color) if color < 1 else 0
+        self.window.queue_draw()
+        return color
 
     @property
     def layout_mode(self):
@@ -418,6 +433,7 @@ class BackgroundImageManager:
         if not filename:
             # Clear the background image
             self.bg_surface = None
+            self.filename = ""
             self.window.queue_draw()
             return
 
@@ -504,7 +520,7 @@ class BackgroundImageManager:
         #         and all the draw done by VTE has been overlapped.
         #
         cr.set_source_surface(surface, 0, 0)
-        cr.paint()
+        cr.paint_with_alpha(self.alpha)
 
         # Step 3. Re-paint child draw result to a new surface
         #
