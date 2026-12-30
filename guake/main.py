@@ -488,6 +488,8 @@ def main():
 
     if IS_MACOS:
         from guake.macos import dbus
+        from guake.macos.launcher import should_detach
+        from guake.macos.launcher import start_detached
     else:
         import dbus
 
@@ -501,11 +503,22 @@ def main():
     # Trying to get an already running instance of guake. If it is not
     # possible, lets create a new instance. This function will return
     # a boolean value depending on this decision.
+    remote_object = None
+    detached = False
     try:
         bus = dbus.SessionBus()
         remote_object = bus.get_object(DBUS_NAME, DBUS_PATH)
-        already_running = True
     except dbus.DBusException:
+        if IS_MACOS and should_detach(options.verbose):
+            if options.quit:
+                sys.exit(0)
+            remote_object = start_detached(options.execute_startup_script)
+            if remote_object is None:
+                sys.exit("Guakaro did not start. Run it with --verbose to find out why.")
+            detached = True
+    already_running = remote_object is not None
+
+    if not already_running:
         # can now configure the logging
         setupLogging(options.verbose)
 
@@ -521,7 +534,6 @@ def main():
 
         instance = Guake()
         remote_object = DbusManager(instance)
-        already_running = False
 
     only_show_hide = True
 
@@ -664,7 +676,9 @@ def main():
         except dbus.DBusException:
             return True
 
-    if already_running and only_show_hide:
+    if detached and not only_show_hide and not options.hide:
+        remote_object.show()
+    elif already_running and only_show_hide:
         # here we know that guake was called without any parameter and
         # it is already running, so, lets toggle its visibility.
         remote_object.show_hide()
