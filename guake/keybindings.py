@@ -195,6 +195,7 @@ class Keybindings:
                 ),
             ),
             ("search-terminal", self.guake.accel_search_terminal),
+            ("search-commands", self.guake.accel_search_commands),
             ("toggle-hide-on-lose-focus", self.guake.accel_toggle_hide_on_lose_focus),
         ]
         for key, _ in self.keys:

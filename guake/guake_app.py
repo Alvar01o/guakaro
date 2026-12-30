@@ -48,6 +48,7 @@ from guake import notifier
 from guake import vte_version
 from guake.about import AboutDialog
 from guake import projects
+from guake.command_finder import CommandFinder
 from guake.command_watcher import CommandWatcher
 from guake.command_watcher import SECONDS_BETWEEN_CHECKS
 from guake.common import gladefile
@@ -1175,6 +1176,30 @@ class Guake(SimpleGladeApp):
         accel key.
         """
         self.get_notebook().get_current_terminal().paste_clipboard()
+        return True
+
+    def saved_commands_file(self):
+        filename = self.settings.general.get_string("custom-command-file")
+        if not filename:
+            self.settings.general.reset("custom-command-file")
+            filename = self.settings.general.get_string("custom-command-file")
+        return filename
+
+    def find_command(self, terminal):
+        """Choose a saved command to run it, or only to write it, in a terminal"""
+        HidePrevention(self.window).prevent()
+        chosen = CommandFinder(self.window, self.saved_commands_file()).ask()
+        HidePrevention(self.window).allow()
+        terminal.grab_focus()
+        if chosen:
+            command, run = chosen
+            if run:
+                terminal.execute_command(command)
+            else:
+                terminal.feed_child(command)
+
+    def accel_search_commands(self, *args):
+        self.find_command(self.get_notebook().get_current_terminal())
         return True
 
     def accel_select_all(self, *args):

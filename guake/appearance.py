@@ -37,6 +37,7 @@ class AppearancePage(Page):
         self.add_section(_("Theme"), self.create_theme())
         self.add_section(_("Text"), self.create_text())
         self.add_section(_("Background"), self.create_background())
+        self.add_section(_("Highlighted words"), self.create_highlight())
 
     def create_theme(self):
         card = Card()
@@ -110,6 +111,22 @@ class AppearancePage(Page):
         handler = general.connect("changed::background-image-file", update)
         self.connect("destroy", lambda _page: general.disconnect(handler))
         update()
+        return card
+
+    def create_highlight(self):
+        card = Card()
+        general = self.dialog.settings.general
+        card.add_setting(
+            _("Highlight words in the terminal"),
+            general,
+            "highlight-words",
+            _("Separated by commas. The ones in lower case match any case."),
+        )
+        for text, color in ((_("Red"), "red"), (_("Yellow"), "yellow"), (_("Green"), "green")):
+            entry = Gtk.Entry(width_chars=36)
+            general.bind(f"highlight-{color}", entry, "text", Gio.SettingsBindFlags.DEFAULT)
+            row = card.add_row(text, entry)
+            general.bind("highlight-words", row, "sensitive", Gio.SettingsBindFlags.GET)
         return card
 
     def follow_settings(self, terminal):

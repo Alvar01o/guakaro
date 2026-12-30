@@ -189,6 +189,7 @@ HOTKEYS = [
         "label": _("Extra features"),
         "key": "extra",
         "keys": [
+            {"key": "search-commands", "label": _("Saved commands")},
             {"key": "search-on-web", "label": _("Search selected text on web")},
             {
                 "key": "open-link-under-terminal-cursor",

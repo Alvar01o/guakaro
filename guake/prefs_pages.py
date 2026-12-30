@@ -58,6 +58,12 @@ class GeneralPage(ControlsPage):
             "notify-finished-commands",
             _("If it takes over 10 seconds and you are not looking at it"),
         )
+        card.add_setting(
+            _("Ask before pasting several lines"),
+            general,
+            "confirm-paste",
+            _("If a shell could run them"),
+        )
         self.switches(card, "copy_on_select")
         card.add_setting(
             _("Let programs copy to the clipboard"),
