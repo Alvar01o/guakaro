@@ -39,12 +39,15 @@ class CommandDialog(Gtk.Dialog):
         self.name = Gtk.Entry(text=name, activates_default=True, hexpand=True)
         self.command = Gtk.Entry(text=command, activates_default=True, hexpand=True)
         self.command.get_style_context().add_class("monospace")
-        grid = Gtk.Grid(row_spacing=10, column_spacing=12, margin=12)
+        grid = Gtk.Grid(row_spacing=10, column_spacing=12)
         for row, (text, entry) in enumerate(((_("Name"), self.name), (_("Command"), self.command))):
             grid.attach(Gtk.Label(label=text, xalign=1), 0, row, 1, 1)
             grid.attach(entry, 1, row, 1, 1)
             entry.connect("changed", self.update)
-        self.get_content_area().add(grid)
+        content = self.get_content_area()
+        content.set_spacing(12)
+        content.set_border_width(12)
+        content.add(grid)
         self.update()
 
     def values(self):

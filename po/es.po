@@ -1536,11 +1536,11 @@ msgstr "Aparecen nuevas pestañas después de la pestaña actual"
 
 #: guake/prefs.py:186
 msgid "Search selected text on web"
-msgstr ""
+msgstr "Buscar el texto seleccionado en la web"
 
 #: guake/menus.py:80
 msgid "Copy URL"
-msgstr ""
+msgstr "Copiar la URL"
 
 #: guake/main.py:362
 msgid "Show support information"
@@ -1548,15 +1548,15 @@ msgstr ""
 
 #: guake/data/prefs.glade:19
 msgid "Scale"
-msgstr ""
+msgstr "Ajustar"
 
 #: guake/data/prefs.glade:23
 msgid "Tile"
-msgstr ""
+msgstr "Mosaico"
 
 #: guake/data/prefs.glade:31
 msgid "Stretch"
-msgstr ""
+msgstr "Estirar"
 
 #: guake/data/prefs.glade:472
 msgid "Copy on select"
@@ -1610,15 +1610,15 @@ msgstr ""
 
 #: guake/prefs.py:144
 msgid "Go to previous tab (alternative)"
-msgstr ""
+msgstr "Ir a la pestaña anterior (alternativa)"
 
 #: guake/prefs.py:146
 msgid "Go to next tab (alternative)"
-msgstr ""
+msgstr "Ir a la pestaña siguiente (alternativa)"
 
 #: guake/menus.py:97
 msgid "Split |"
-msgstr ""
+msgstr "Dividir |"
 
 #: guake/main.py:130
 msgid "Return 1 if Guake is visible, 0 otherwise"
@@ -1871,6 +1871,166 @@ msgstr "Tardó %s"
 #, python-format
 msgid "%s has finished"
 msgstr "%s ha terminado"
+
+#: guake/prefs_pages.py
+msgid "Ask before pasting several lines"
+msgstr "Preguntar antes de pegar varias líneas"
+
+#: guake/prefs_pages.py
+msgid "If a shell could run them"
+msgstr "Si una shell pudiera ejecutarlas"
+
+#: guake/saved_commands.py
+msgid "It has to be a list of commands"
+msgstr "Tiene que ser una lista de comandos"
+
+#: guake/command_finder.py
+msgid "Save"
+msgstr "Guardar"
+
+#: guake/command_finder.py
+msgid "Name"
+msgstr "Nombre"
+
+#: guake/command_finder.py
+msgid "Command"
+msgstr "Comando"
+
+#: guake/command_finder.py
+msgid "Save command"
+msgstr "Guardar comando"
+
+#: guake/command_finder.py
+msgid "The commands can not be saved"
+msgstr "No se pueden guardar los comandos"
+
+#: guake/command_finder.py guake/prefs.py
+msgid "Saved commands"
+msgstr "Comandos guardados"
+
+#: guake/command_finder.py
+msgid "Find a command"
+msgstr "Buscar un comando"
+
+#: guake/command_finder.py
+msgid "New…"
+msgstr "Nuevo…"
+
+#: guake/command_finder.py
+msgid "Edit…"
+msgstr "Editar…"
+
+#: guake/command_finder.py
+msgid "Delete"
+msgstr "Eliminar"
+
+#: guake/command_finder.py
+msgid "↩ Run    ⇧↩ Write it without running it"
+msgstr "↩ Ejecutar    ⇧↩ Escribirlo sin ejecutarlo"
+
+#: guake/command_finder.py
+msgid "The file of the commands can not be read:"
+msgstr "No se puede leer el archivo de los comandos:"
+
+#: guake/command_finder.py
+msgid "There are no commands with that text"
+msgstr "No hay comandos con ese texto"
+
+#: guake/command_finder.py
+msgid "Save here the commands that you do not want to remember or write again"
+msgstr "Guarda aquí los comandos que no quieras recordar ni volver a escribir"
+
+#: guake/command_finder.py
+msgid "Edit command"
+msgstr "Editar comando"
+
+#: guake/command_finder.py
+msgid "Do you want to delete this command?"
+msgstr "¿Quieres eliminar este comando?"
+
+#: guake/callbacks.py
+msgid "The terminal can not be recorded"
+msgstr "No se puede grabar el terminal"
+
+#: guake/callbacks.py
+msgid "Recording saved"
+msgstr "Grabación guardada"
+
+#: guake/menus.py
+msgid "Stop recording"
+msgstr "Detener la grabación"
+
+#: guake/menus.py
+msgid "Record to a file..."
+msgstr "Grabar en un archivo..."
+
+#: guake/menus.py
+msgid "Saved commands..."
+msgstr "Comandos guardados..."
+
+#: guake/menus.py
+msgid "Save as command..."
+msgstr "Guardar como comando..."
+
+#: guake/dialogs.py
+msgid "Do you want to paste {} lines?"
+msgstr "¿Quieres pegar {} líneas?"
+
+#: guake/dialogs.py
+msgid "The shell could run each one of them as a command."
+msgstr "La shell podría ejecutar cada una como un comando."
+
+#: guake/dialogs.py
+msgid "Do not ask again"
+msgstr "No volver a preguntar"
+
+#: guake/dialogs.py
+msgid "Record to a file"
+msgstr "Grabar en un archivo"
+
+#: guake/dialogs.py
+msgid "Record"
+msgstr "Grabar"
+
+#: guake/dialogs.py
+msgid "It will have everything shown in the terminal from now on, as text."
+msgstr "Tendrá todo lo que aparezca en el terminal desde ahora, como texto."
+
+#: guake/appearance.py
+msgid "Highlighted words"
+msgstr "Palabras resaltadas"
+
+#: guake/appearance.py
+msgid "Highlight words in the terminal"
+msgstr "Resaltar palabras en el terminal"
+
+#: guake/appearance.py
+msgid "Separated by commas. The ones in lower case match any case."
+msgstr "Separadas por comas. En minúsculas, valen también en mayúsculas."
+
+#: guake/appearance.py
+msgid "Red"
+msgstr "Rojo"
+
+#: guake/appearance.py
+msgid "Yellow"
+msgstr "Amarillo"
+
+#: guake/appearance.py
+msgid "Green"
+msgstr "Verde"
+
+#: guake/prefs.py
+msgid "New tab in current directory"
+msgstr "Nueva pestaña en el directorio actual"
+
+#: guake/prefs.py
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: guake/prefs.py
+msgid "Open URL under terminal cursor"
+msgstr "Abrir la URL bajo el cursor del terminal"
 
 #~ msgid "key binding error"
 #~ msgstr "Error al asignar tecla"

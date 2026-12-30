@@ -33,6 +33,9 @@ port, not affiliated with or endorsed by the Guake team.
 - **Themes you can read**: [34 modern ones](#themes), such as Tokyo Night, Catppuccin or Rose Pine,
   with a live preview. Transparency, background image and fonts too.
 - **Tells you when a long command ends**, if you are doing something else.
+- **Asks before pasting several lines** into a shell, so nothing runs by accident.
+- **Saved commands**: find one and run it with [<kbd>⇧⌘P</kbd>](#saved-commands).
+- **Highlights words** such as ERROR, and [records a terminal to a file](#record-a-terminal).
 - **Copies from a server** to the clipboard of your Mac, [if you allow it](#copy-from-a-server).
 - **Follows the dark mode** of the system.
 - **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects).
@@ -104,6 +107,7 @@ that is <kbd>fn</kbd>+<kbd>F12</kbd>. Every shortcut can be changed in the prefe
 | <kbd>⌘↑</kbd> <kbd>⌘↓</kbd> | Change the height |
 | <kbd>⌘↩</kbd> | Fill the screen |
 | <kbd>⌘F</kbd> | Search |
+| <kbd>⇧⌘P</kbd> | Saved commands |
 | <kbd>⇧⌘B</kbd> / <kbd>⇧⌘N</kbd> | More / less transparency |
 | <kbd>⌘Q</kbd> | Quit |
 
@@ -136,6 +140,38 @@ The background image has its own opacity, apart from the transparency of the win
 When a command takes over 10 seconds and you are not looking at its terminal, a notification tells
 you that it has finished. It works with any shell and there is nothing to set up. It does not know if
 the command failed.
+
+### Paste several lines
+
+If you paste several lines and a shell could run them, Guakaro shows them and asks first. It does not
+ask inside other programs, such as vim. When you paste a single line, its line break is removed, so
+you can read the command before running it.
+
+Turn it off in **Preferences → General → Ask before pasting several lines**.
+
+### Saved commands
+
+Press <kbd>⇧⌘P</kbd> and type part of the name or of the command. <kbd>↩</kbd> runs it, and
+<kbd>⇧↩</kbd> only writes it, so that you can change it first. You can add, edit and delete commands
+in the same window, or select one in the terminal and choose **Save as command...** in its menu.
+
+They are in `~/.config/guakaro/custom_command.json`, in the same format as the custom commands of
+Guake, so you can bring yours.
+
+### Highlight words
+
+Turn on **Highlight words in the terminal** in **Preferences → Appearance** to mark words such as
+`error` or `warning` with a color. You choose the words for red, yellow and green. They are only
+marked on the screen: what the programs write does not change.
+
+### Record a terminal
+
+Right click on a terminal and choose **Record to a file...** to save what it shows from then on. The
+file has plain text, without the codes of the colors, and it leaves out programs that take up the
+whole screen, such as vim.
+
+Only your user can read the file, but it has everything that is shown. Check it before you share it.
+Commands that print a huge amount of text take longer while the terminal is being recorded.
 
 ### Copy from a server
 
