@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guakaro – A drop-down terminal for macOS</title>
-<meta name="description" content="Press a key and your terminal slides in over whatever you are doing. Free and open source, based on Guake.">
-<meta property="og:title" content="Guakaro">
+<title>Guakaro: drop-down terminal for Mac, a port of Guake</title>
+<meta name="description" content="Guakaro is a free, open source drop-down terminal for Mac, in the style of Quake. It is a port of Guake: press a key and it slides in over any app.">
+<link rel="canonical" href="https://alvar01o.github.io/guakaro/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guakaro">
+<meta property="og:title" content="Guakaro: drop-down terminal for Mac">
 <meta property="og:description" content="A drop-down terminal for macOS. Free and open source.">
 <meta property="og:image" content="https://alvar01o.github.io/guakaro/social.png">
 <meta property="og:url" content="https://alvar01o.github.io/guakaro/">
@@ -13,6 +16,27 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="cat-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="cat-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Guakaro",
+ "description": "Guakaro is a free, open source drop-down terminal for Mac, in the style of Quake. It is a port of Guake: press a key and it slides in over any app.",
+ "url": "https://alvar01o.github.io/guakaro/",
+ "image": "https://alvar01o.github.io/guakaro/social.png",
+ "screenshot": "https://alvar01o.github.io/guakaro/terminal.png",
+ "applicationCategory": "DeveloperApplication",
+ "operatingSystem": "macOS",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+ "downloadUrl": "https://github.com/Alvar01o/guakaro/releases/latest",
+ "sameAs": "https://github.com/Alvar01o/guakaro"
+}
+</script>
 <style>
 :root { color-scheme: light dark; --bg: #fff; --fg: #1c1b22; --muted: #5d5b69; --line: #e2e0e8; --soft: #f5f4f8; --accent: #6a3a8c; }
 @media (prefers-color-scheme: dark) { :root { --bg: #16151b; --fg: #f1eff6; --muted: #a9a6b6; --line: #302e39; --soft: #1f1e26; --accent: #c79be6; } }
@@ -54,7 +78,7 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
   <div class="text">
     <img class="logo" src="icon.png" width="112" height="112" alt="">
     <h1>Guakaro</h1>
-    <p>A drop-down terminal for macOS. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
+    <p>A drop-down terminal for macOS, ported from Guake. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
     <a class="button" href="#install">Install</a>
     <a class="button second" href="https://github.com/Alvar01o/guakaro">View on GitHub</a>
   </div>
@@ -120,6 +144,14 @@ guakaro</pre>
       </table>
     </div>
     <img src="preferences.png" width="1000" height="941" loading="lazy" alt="The appearance preferences, with the list of themes and a preview">
+  </div></section>
+  <section><div class="wrap">
+    <h2>Questions</h2>
+    <div class="grid">
+      <div><h3>Is there Guake for Mac?</h3><p>Guake is made for Linux and has no version for macOS. Guakaro is an independent port of it, adapted to the Mac.</p></div>
+      <div><h3>What is a drop-down terminal?</h3><p>One that is always open and appears with a shortcut, like the console of the game Quake. You do not have to look for its window.</p></div>
+      <div><h3>Is it free?</h3><p>Yes. It is free software, with the GPL license, and its code is on GitHub.</p></div>
+    </div>
   </div></section>
   <section><div class="wrap">
     <h2>Help build it</h2>
