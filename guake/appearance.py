@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """The Appearance page of the preferences"""
 
+from gi.repository import Gio
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -89,9 +90,26 @@ class AppearancePage(Page):
 
     def create_background(self):
         card = Card()
-        card.add_row(_("Transparency"), self.scale("background_transparency"))
+        card.add_row(_("Transparency"), self.percentage(self.get("background_transparency")))
         image = self.get("background_image_filechooser").get_parent()
         card.add_row(_("Image"), image, self.get("background_image_layout_mode"))
+
+        general = self.dialog.settings.general
+        opacity = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        general.bind(
+            "background-image-opacity",
+            opacity.get_adjustment(),
+            "value",
+            Gio.SettingsBindFlags.DEFAULT,
+        )
+        row = card.add_row(_("Image opacity"), self.percentage(opacity))
+
+        def update(*_args):
+            row.set_sensitive(bool(general.get_string("background-image-file")))
+
+        handler = general.connect("changed::background-image-file", update)
+        self.connect("destroy", lambda _page: general.disconnect(handler))
+        update()
         return card
 
     def follow_settings(self, terminal):

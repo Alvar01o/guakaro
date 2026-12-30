@@ -44,9 +44,16 @@ def dialog(g, fs):  # noqa: F811
     dialog.window.destroy()
 
 
+def switches_of(dialog):
+    return {
+        Gtk.Buildable.get_name(switch.check): switch
+        for switch in descendants(dialog.window, Gtk.Switch)
+        if hasattr(switch, "check")
+    }
+
+
 def test_every_setting_has_a_place(dialog):
-    switches = descendants(dialog.window, Gtk.Switch)
-    switched = {Gtk.Buildable.get_name(switch.check) for switch in switches}
+    switched = switches_of(dialog)
     missing = set()
     for widget in dialog.get_widgets():
         if isinstance(widget, CONTROLS):
@@ -58,10 +65,7 @@ def test_every_setting_has_a_place(dialog):
 
 def test_switches_change_the_settings(dialog):
     general = dialog.settings.general
-    switches = {
-        Gtk.Buildable.get_name(switch.check): switch
-        for switch in descendants(dialog.window, Gtk.Switch)
-    }
+    switches = switches_of(dialog)
     for name, key in (
         ("copy_on_select", "copy-on-select"),
         ("window_ontop", "window-ontop"),
@@ -76,10 +80,7 @@ def test_switches_change_the_settings(dialog):
 
 
 def test_rows_are_disabled_with_their_control(dialog):
-    switches = {
-        Gtk.Buildable.get_name(switch.check): switch
-        for switch in descendants(dialog.window, Gtk.Switch)
-    }
+    switches = switches_of(dialog)
     switches["window_losefocus"].set_active(True)
     assert switches["lazy_lose_focus"].is_sensitive()
     switches["window_losefocus"].set_active(False)

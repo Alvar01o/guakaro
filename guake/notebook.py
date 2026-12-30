@@ -281,7 +281,7 @@ class TerminalNotebook(Gtk.Notebook):
     def get_running_fg_processes_page(self, page):
         processes = []
         for terminal in page.get_terminals():
-            pty = terminal.get_pty()
+            pty = terminal.shell_pty
             if not pty:
                 continue
             fdpty = pty.get_fd()

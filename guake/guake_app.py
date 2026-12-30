@@ -48,6 +48,8 @@ from guake import notifier
 from guake import vte_version
 from guake.about import AboutDialog
 from guake import projects
+from guake.command_watcher import CommandWatcher
+from guake.command_watcher import SECONDS_BETWEEN_CHECKS
 from guake.common import gladefile
 from guake.common import pixmapfile
 from guake.dialogs import ProjectCommandsDialog
@@ -226,6 +228,10 @@ class Guake(SimpleGladeApp):
         # Start the file manager (only used by guake.yml so far).
         self.fm = FileManager()
 
+        # Notify about the commands which finish while doing something else
+        self.command_watcher = CommandWatcher(self)
+        GLib.timeout_add_seconds(SECONDS_BETWEEN_CHECKS, self.command_watcher.check)
+
         # Workspace tracking
         self.notebook_manager = NotebookManager(
             self.window,
@@ -287,6 +293,7 @@ class Guake(SimpleGladeApp):
         self.window.set_type_hint(Gdk.WindowTypeHint.NORMAL)
 
         # loading and setting up configuration stuff
+        self.set_image_opacity()
         GSettingHandler(self)
         Keybinder.init()
         # Disable XKB cooked accelerators to work around a keybinder
@@ -371,11 +378,25 @@ class Guake(SimpleGladeApp):
 
     def _apply_transparency_to_color(self, bg_color):
         transparency = self.settings.styleBackground.get_int("transparency")
-        if not self.transparency_toggled:
-            bg_color.alpha = 1 / 100 * transparency
-        else:
-            bg_color.alpha = 1
+        opacity = 1 if self.transparency_toggled else transparency / 100
+        image_opacity = self.settings.general.get_int("background-image-opacity") / 100
+        bg_color.alpha = self.background_image_manager.set_opacity(image_opacity, opacity)
         return bg_color
+
+    def set_image_opacity(self):
+        """Before having its own opacity, the image was seen through the background color.
+
+        Choose the values that look the same for those who were already using an image.
+        """
+        general = self.settings.general
+        if general.get_user_value("background-image-opacity") is not None:
+            return
+        opacity = general.get_default_value("background-image-opacity").get_int32()
+        if general.get_string("background-image-file"):
+            background = self.settings.styleBackground
+            opacity = MAX_TRANSPARENCY - background.get_int("transparency")
+            background.set_int("transparency", MAX_TRANSPARENCY)
+        general.set_int("background-image-opacity", opacity)
 
     def set_background_color_from_settings(self, terminal_uuid=None):
         self.set_colors_from_settings(terminal_uuid)
