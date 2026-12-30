@@ -22,7 +22,9 @@ from gi.repository import Gio
 from gi.repository import Gtk
 
 from guake.common import pixmapfile
+from guake.macos import animation
 from guake.macos import application
+from guake.macos import branding
 from guake.macos import dbus
 from guake.macos import environment
 from guake.macos import hotkeys
@@ -30,7 +32,9 @@ from guake.macos import launcher
 from guake.macos import login_item
 from guake.macos import notifications
 from guake.macos import process
+from guake.macos import resize
 from guake.macos import settings
+from guake.macos import welcome
 from guake.paths import SCHEMA_DIR
 
 
@@ -334,3 +338,108 @@ def test_start_detached_ignores_the_code_of_the_shell(monkeypatch, tmp_path):
         text=True,
     ).stdout
     assert "wrong code" not in output
+
+
+# Animation
+
+SCREEN = (0, 0, 1000, 800)
+
+
+@pytest.mark.parametrize(
+    "frame,screens,from_bottom,expected",
+    [
+        ((0, 400, 1000, 400), [SCREEN], False, 400),
+        ((0, 0, 1000, 300), [SCREEN], True, -300),
+        # It would be seen in the other monitor
+        ((0, 400, 1000, 400), [SCREEN, (0, 800, 1000, 800)], False, 0),
+        ((0, 0, 1000, 300), [SCREEN, (0, -800, 1000, 800)], True, 0),
+        # The other monitor is not in the way
+        ((0, 400, 1000, 400), [SCREEN, (1000, 0, 1000, 1600)], False, 400),
+        ((0, 400, 1000, 400), [SCREEN, (0, 800, 1000, 800)], True, -400),
+    ],
+)
+def test_hidden_offset(frame, screens, from_bottom, expected):
+    assert animation.hidden_offset(frame, screens, from_bottom) == expected
+
+
+def run_main_loop(milliseconds):
+    loop = GLib.MainLoop()
+    GLib.timeout_add(milliseconds, loop.quit)
+    loop.run()
+
+
+def test_slide_animation():
+    window = Gtk.Window(decorated=False)
+    window.set_default_size(300, 200)
+    window.move(100, 100)
+    window.show()
+    run_main_loop(300)
+    slide = animation.SlideAnimation(window)
+    ns_window = application.get_ns_window(window)
+    home = animation.get_frame(ns_window)
+    hidden = []
+
+    slide.slide_out(60, False, lambda: hidden.append(animation.get_frame(ns_window)))
+    run_main_loop(250)
+    assert (
+        hidden[0][1] >= home[1] + home[3]
+        or animation.hidden_offset(home, animation.get_screens(), False) == 0
+    )
+    # It comes back to its place, where it will be shown the next time
+    assert animation.get_frame(ns_window) == home
+    assert not slide.is_running()
+    window.destroy()
+
+
+# Height
+
+
+@pytest.mark.parametrize(
+    "movement,at_bottom,expected",
+    [
+        (100, False, 500),
+        (-100, False, 300),
+        (-100, True, 500),
+        (900, False, 800),
+        (-900, False, 80),
+    ],
+)
+def test_dragged_height(movement, at_bottom, expected):
+    assert resize.dragged_height(400, movement, 800, at_bottom) == expected
+
+
+# Name
+
+
+def test_rename():
+    assert branding.rename("Start Guake at login") == "Start Guakaro at login"
+    assert branding.rename("guake-toggle and .guake.yml in Guakaro") == (
+        "guake-toggle and .guake.yml in Guakaro"
+    )
+
+
+def test_rename_widgets_keeps_the_markup():
+    label = Gtk.Label()
+    label.set_markup("<b>Guake</b> properties")
+    window = Gtk.Window(title="Guake Preferences")
+    branding.rename_widgets([label, window])
+    assert label.get_label() == "<b>Guakaro</b> properties"
+    assert label.get_text() == "Guakaro properties"
+    assert window.get_title() == "Guakaro Preferences"
+
+
+# Welcome
+
+
+def test_first_run(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert welcome.is_first_run()
+    settings.settings_file().parent.mkdir(parents=True)
+    settings.settings_file().write_text("[general]\n")
+    assert not welcome.is_first_run()
+
+
+def test_describe_shortcut():
+    assert welcome.describe_shortcut("F12", True) == "fn + F12"
+    assert welcome.describe_shortcut("F12", False) == "F12"
+    assert welcome.describe_shortcut("<Alt>space", True) == "Option (⌥) + Space"

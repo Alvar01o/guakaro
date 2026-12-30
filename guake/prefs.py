@@ -51,6 +51,7 @@ from guake.globals import NAME
 from guake.globals import QUICK_OPEN_MATCHERS
 from guake.macos import IS_MACOS
 from guake.macos import login_item
+from guake.macos import preferences as macos_preferences
 from guake.palettes import PALETTES
 from guake.paths import AUTOSTART_FOLDER
 from guake.paths import LOCALE_DIR
@@ -696,6 +697,8 @@ class PrefsDialog(SimpleGladeApp):
         self.window = self.get_widget("config-window")
         self.get_widget("config-window").connect("destroy", self.on_destroy)
         self.make_pages_scrollable()
+        if IS_MACOS:
+            macos_preferences.add_animation_option(self)
 
         # images
         ipath = pixmapfile("guake-notification.png")

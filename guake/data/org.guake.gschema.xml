@@ -191,6 +191,12 @@
             <summary>Window width.</summary>
             <description>Percent of the screen that will be used by guake terminal horizontally.</description>
         </key>
+        <key name="window-animation" type="i">
+            <range min="0" max="1000"/>
+            <default>0</default>
+            <summary>Duration of the animation.</summary>
+            <description>Milliseconds the window takes to slide in, or 0 to show it at once. Only on macOS.</description>
+        </key>
         <key name="window-height" type="i">
             <default>50</default>
             <summary>Window height.</summary>

@@ -50,6 +50,7 @@ from guake.about import AboutDialog
 from guake.common import gladefile
 from guake.common import pixmapfile
 from guake.dialogs import PromptQuitDialog
+from guake.globals import ALIGN_BOTTOM
 from guake.globals import MAX_TRANSPARENCY
 from guake.globals import NAME
 from guake.globals import PROMPT_ALWAYS
@@ -80,8 +81,10 @@ from guake.utils import get_server_time
 from guake.utils import save_tabs_when_changed
 
 if IS_MACOS:
+    from guake.macos import animation as macos_animation
     from guake.macos import application as macos_application
     from guake.macos.hotkeys import Hotkeys
+    from guake.macos.resize import ResizeHandle
 
     Keybinder = Hotkeys()
 else:
@@ -201,6 +204,8 @@ class Guake(SimpleGladeApp):
         self.window = self.get_widget("window-root")
         self.window.set_name("guake-terminal")
         self.window.set_keep_above(True)
+        if IS_MACOS:
+            self.animation = macos_animation.SlideAnimation(self.window)
         self.mainframe = self.get_widget("mainframe")
         self.mainframe.remove(self.get_widget("notebook-teminals"))
 
@@ -227,6 +232,8 @@ class Guake(SimpleGladeApp):
             self.terminal_spawned,
             self.page_deleted,
         )
+        if IS_MACOS:
+            self.resize_handle = ResizeHandle(self)
         self.notebook_manager.connect("notebook-created", self.notebook_created)
         self.notebook_manager.set_workspace(0)
         self.set_tab_position()
@@ -610,7 +617,7 @@ class Guake(SimpleGladeApp):
         if not self.win_prepare():
             return
 
-        if not self.window.get_property("visible"):
+        if self.hidden or not self.window.get_property("visible"):
             log.debug("Showing the terminal")
             self.show()
             server_time = get_server_time(self.window)
@@ -760,6 +767,8 @@ class Guake(SimpleGladeApp):
         #     glib.timeout_add_seconds(1, lambda: self.timeout_restore(time))
         #
 
+        animate = IS_MACOS and self.animation.prepare(self.animation_duration())
+
         log.debug("order to present and deiconify")
         self.window.present()
         self.window.deiconify()
@@ -769,6 +778,8 @@ class Guake(SimpleGladeApp):
                 self.window, self.settings.general.get_boolean("window-ontop")
             )
             macos_application.activate()
+            if animate:
+                self.animation.slide_in(self.animation_duration(), self.is_at_bottom())
         self.window.get_window().focus(time)
         self.window.set_type_hint(Gdk.WindowTypeHint.DOCK)
         self.window.set_type_hint(Gdk.WindowTypeHint.NORMAL)
@@ -800,17 +811,37 @@ class Guake(SimpleGladeApp):
         self.forceHide = True
         self.show()
 
-    def hide(self):
+    def hide_window(self):
+        if IS_MACOS:
+            self.animation.cancel()
+        self.window.hide()  # Don't use hide_all here!
+        if IS_MACOS:
+            macos_application.give_focus_back()
+
+    def animation_duration(self):
+        if macos_animation.reduce_motion():
+            return 0
+        return self.settings.general.get_int("window-animation")
+
+    def is_at_bottom(self):
+        return self.settings.general.get_int("window-valignment") == ALIGN_BOTTOM
+
+    def hide(self, animate=True):
         """Hides the main window of the terminal and sets the visible
         flag to False.
         """
         if not HidePrevention(self.window).may_hide():
             return
+        if IS_MACOS and self.hidden and self.animation.is_running():
+            return  # it is already sliding out
         self.hidden = True
         self.get_widget("window-root").unstick()
-        self.window.hide()  # Don't use hide_all here!
-        if IS_MACOS:
-            macos_application.give_focus_back()
+        if IS_MACOS and animate and self.window.get_visible() and self.animation_duration():
+            self.animation.slide_out(
+                self.animation_duration() * 2 // 3, self.is_at_bottom(), self.hide_window
+            )
+        else:
+            self.hide_window()
 
         # Hide popover
         self.notebook_manager.get_current_notebook().popover.hide()
@@ -820,7 +851,7 @@ class Guake(SimpleGladeApp):
             # when displayed, GTK might refuse to move the window (X or Y position). Just hide and
             # redisplay it so the final position is correct
             log.debug("FORCING HIDE")
-            self.hide()
+            self.hide(animate=False)
             log.debug("FORCING SHOW")
             self.show()
 

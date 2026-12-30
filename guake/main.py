@@ -122,7 +122,7 @@ def main():
         setup_environment()
 
     # do not use version keywords here, pbr might be slow to find the version of Guake module
-    parser = ArgumentParser()
+    parser = ArgumentParser(prog="guakaro" if IS_MACOS else None)
     parser.add_argument(
         "path",
         nargs="?",
@@ -570,7 +570,14 @@ def main():
         # late loading of the Guake object, to speed up dbus comm
         from guake.guake_app import Guake
 
+        if IS_MACOS:
+            from guake.macos.welcome import WelcomeWindow
+            from guake.macos.welcome import is_first_run
+
+        first_run = IS_MACOS and is_first_run()
         instance = Guake()
+        if first_run:
+            WelcomeWindow(instance).present_above()
         remote_object = DbusManager(instance)
 
     only_show_hide = True

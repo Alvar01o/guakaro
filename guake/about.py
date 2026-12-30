@@ -27,7 +27,11 @@ from gi.repository import Gtk
 from guake import guake_version
 from guake.common import gladefile
 from guake.common import pixmapfile
+from guake.macos import IS_MACOS
 from guake.simplegladeapp import SimpleGladeApp
+
+if IS_MACOS:
+    from guake.macos import branding
 
 
 class AboutDialog(SimpleGladeApp):
@@ -46,4 +50,6 @@ class AboutDialog(SimpleGladeApp):
 
         dialog.set_name(_("Guake Terminal"))
         dialog.set_version(guake_version())
+        if IS_MACOS:
+            branding.setup_about_dialog(dialog)
         dialog.connect("response", lambda x, y: dialog.destroy())

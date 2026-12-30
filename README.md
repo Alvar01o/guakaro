@@ -11,7 +11,7 @@ doing. Press it again and you are back in the app you came from.
 [Contributing](CONTRIBUTING.md) ·
 [Releases](https://github.com/Alvar01o/guakaro/releases)
 
-![Guakaro with three panes over the desktop](docs/images/guakaro.png)
+![Guakaro slides in over the desktop when a key is pressed](docs/images/guakaro.gif)
 
 Guakaro is a macOS port of [Guake](https://github.com/Guake/guake), the drop-down terminal for
 GNOME. It is an independent project, not affiliated with or endorsed by the Guake team.
@@ -21,6 +21,7 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 
 ## Features
 
+- **Slides in** from the edge of the screen, and drag its border to change the height.
 - **Global shortcut**, without asking for the Accessibility or Input Monitoring permissions.
 - **Gives the focus back** to the previous app when it hides.
 - **Tabs and split panes**, restored the next time you open it.
@@ -51,10 +52,10 @@ guakaro
 ```
 
 `guakaro` starts the app in the background, shows the terminal and gives you the prompt back. After
-that, press <kbd>F12</kbd> or run `guakaro` again to show or hide it.
+that, press the shortcut you chose, <kbd>F12</kbd> by default, or run `guakaro` again to show or hide it.
 
 Guakaro has no Dock icon: look for it in the menu bar. To start it when you log in, turn on **Start
-Guake at login** in the preferences.
+Guakaro at login** in the preferences.
 
 ### Update
 
@@ -66,7 +67,7 @@ Then quit Guakaro with <kbd>⌘Q</kbd> and open it again.
 
 ### Uninstall
 
-Turn off **Start Guake at login**, quit Guakaro and run:
+Turn off **Start Guakaro at login**, quit Guakaro and run:
 
 ```sh
 brew uninstall guakaro
@@ -122,7 +123,6 @@ the image to see the desktop through the terminal.
 ## Known limitations
 
 - There is no self-contained app to download yet.
-- The interface still says Guake.
 - Separate tabs for each space are not available.
 - Notifications are shown on behalf of Script Editor.
 - It is only meant for macOS. Use [Guake](https://github.com/Guake/guake) on Linux.
