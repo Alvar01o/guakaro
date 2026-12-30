@@ -11,6 +11,7 @@
 <meta property="og:url" content="https://alvar01o.github.io/guakaro/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root { color-scheme: light dark; --bg: #fff; --fg: #1c1b22; --muted: #5d5b69; --line: #e2e0e8; --soft: #f5f4f8; --accent: #6a3a8c; }
 @media (prefers-color-scheme: dark) { :root { --bg: #16151b; --fg: #f1eff6; --muted: #a9a6b6; --line: #302e39; --soft: #1f1e26; --accent: #c79be6; } }
@@ -21,6 +22,7 @@ a { color: var(--accent); }
 .hero { color: #fff; background: linear-gradient(135deg, #1a2954, #61387a 50%, #ed7d5c); }
 .hero .window { display: block; width: 82%; max-width: 1200px; margin: 0 auto; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
 .hero .text { text-align: center; padding: 56px 24px 72px; }
+.logo { border-radius: 25px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 28px rgba(0, 0, 0, .35); margin-bottom: 12px; }
 h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
 .hero p { font-size: clamp(18px, 2.4vw, 22px); max-width: 620px; margin: 0 auto 28px; }
 .button { display: inline-block; margin: 0 6px 12px; padding: 11px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2b1d3f; background: #fff; }
@@ -48,6 +50,7 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
 <header class="hero">
   <img class="window" src="terminal.png" width="2410" height="944" alt="Guakaro at the top of the screen, with three tabs and three panes">
   <div class="text">
+    <img class="logo" src="icon.png" width="112" height="112" alt="">
     <h1>Guakaro</h1>
     <p>A drop-down terminal for macOS. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
     <a class="button" href="#install">Install</a>
@@ -70,8 +73,9 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
     <div>
       <h2>Install</h2>
 <pre>brew install alvar01o/tap/guakaro
-open "$(brew --prefix guakaro)/Guakaro.app"</pre>
-      <p>Then press <kbd>F12</kbd>, or <kbd>fn</kbd> + <kbd>F12</kbd> on most Mac keyboards.</p>
+guakaro</pre>
+      <p>The first run starts it in the background. Then press <kbd>F12</kbd>, or <kbd>fn</kbd> + <kbd>F12</kbd> on most Mac keyboards.</p>
+      <p>To update it, run <code>brew upgrade guakaro</code>, quit it with <kbd>⌘Q</kbd> and open it again.</p>
     </div>
     <div>
       <h2>Requirements</h2>
