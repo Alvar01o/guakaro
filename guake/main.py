@@ -28,6 +28,7 @@ Boston, MA 02110-1301 USA
 import builtins
 import logging
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -72,11 +73,29 @@ except:  # pylint: disable=bare-except
 # pylint: disable=import-outside-toplevel
 
 
+def run_startup_script(startup_script):
+    """Run the startup script, which can have arguments. A wrong one must not prevent Guake from
+    starting, because then it could not be changed in the preferences.
+    """
+    try:
+        if os.path.exists(startup_script):
+            command = [startup_script]
+        else:
+            command = shlex.split(startup_script)
+        process = subprocess.Popen(command)  # pylint: disable=consider-using-with
+        log.info("Startup script started with pid: %s", process.pid)
+    except (OSError, ValueError, IndexError) as error:
+        log.error("Startup script %r failed: %s", startup_script, error)
+
+
 def rename_current_tab(remote_object, title, tab_selected=False):
     """Rename the tab this command runs in. Use the selected tab when run outside Guake, or when
     the same command has just selected or created a tab.
     """
-    import dbus
+    if IS_MACOS:
+        from guake.macos import dbus
+    else:
+        import dbus
 
     tab_uuid = os.environ.get("GUAKE_TAB_UUID")
     if tab_uuid and not tab_selected:
@@ -711,15 +730,7 @@ def main():
             startup_script = instance.settings.general.get_string("startup-script")
             if startup_script:
                 log.info("Calling startup script: %s", startup_script)
-                pid = subprocess.Popen(  # pylint: disable=consider-using-with
-                    [startup_script],
-                    shell=False,
-                    stdin=None,
-                    stdout=None,
-                    stderr=None,
-                    close_fds=True,
-                )
-                log.info("Startup script started with pid: %s", pid)
+                run_startup_script(startup_script)
                 # Please ensure this is the last line !!!!
     else:
         log.info("--no-startup-script argument defined, so don't execute the startup script")

@@ -208,6 +208,7 @@ class Guake(SimpleGladeApp):
         #     [(RootTerminalBox, TerminaBox, panes), ...]
         self.pending_restore_page_split = []
         self._failed_restore_page_split = []
+        self._save_tabs_source = None
 
         # BackgroundImageManager
         self.background_image_manager = BackgroundImageManager(self.window)
@@ -1156,11 +1157,27 @@ class Guake(SimpleGladeApp):
         if not use_vte_titles:
             return
 
-        # TODO NOTEBOOK this code only works if there is only one terminal in a
-        # page, this need to be rewritten
-        for terminal in self.get_notebook().iter_terminals():
-            page_num = self.get_notebook().page_num(terminal.get_parent())
-            self.get_notebook().rename_page(page_num, self.compute_tab_title(terminal), False)
+        for notebook in self.notebook_manager.iter_notebooks():
+            for page_num, page in enumerate(notebook.iter_pages()):
+                terminals = page.get_terminals()
+                terminal = page.last_terminal_focused
+                if terminal not in terminals:
+                    terminal = terminals[0] if terminals else None
+                if terminal is not None:
+                    notebook.rename_page(page_num, self.compute_tab_title(terminal), False)
+
+    def schedule_save_tabs(self):
+        """Save the tabs once the user stops moving a separator"""
+        if self._save_tabs_source:
+            GLib.source_remove(self._save_tabs_source)
+
+        def save():
+            self._save_tabs_source = None
+            if self.settings.general.get_boolean("save-tabs-when-changed"):
+                self.save_tabs()
+            return GLib.SOURCE_REMOVE
+
+        self._save_tabs_source = GLib.timeout_add(1000, save)
 
     def load_cwd_guake_yaml(self, vte) -> dict:
         # Read the content of .guake.yml in cwd

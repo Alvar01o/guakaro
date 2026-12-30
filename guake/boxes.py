@@ -205,9 +205,13 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
             return
         if isinstance(box, DualTerminalBox):
             btype = "dual" + ("_h" if box.orient is DualTerminalBox.ORIENT_V else "_v")
-            panes.append({"type": btype, "directory": None})
+            panes.append({"type": btype, "directory": None, "position": box.get_ratio()})
             self.save_box_layout(box.get_child1(), panes)
             self.save_box_layout(box.get_child2(), panes)
+        elif isinstance(box, TerminalBox) and box.terminal is None:
+            # The panes of this tab are not created until Guake is shown
+            pending = self.get_pending_panes(box)
+            panes.extend(pending or [{"type": "term", "directory": None, "custom_colors": None}])
         elif isinstance(box, TerminalBox):
             btype = "term"
             directory = box.terminal.get_current_directory()
@@ -218,6 +222,19 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
                     "custom_colors": box.terminal.get_custom_colors_dict(),
                 }
             )
+
+    def get_pending_panes(self, box):
+        """Panes which are waiting to be restored in a box, in the order used by the session"""
+        for _root, pending_box, panes in (
+            self.guake._failed_restore_page_split if self.guake else []
+        ):
+            if pending_box is box:
+                missing = 1
+                for index, pane in enumerate(panes):
+                    missing += 1 if (pane["type"] or "").startswith("dual") else -1
+                    if missing == 0:
+                        return panes[: index + 1]
+        return []
 
     def restore_box_layout(self, box, panes: list):
         """Restore box layout by `panes`"""
@@ -253,10 +270,11 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
                 while Gtk.events_pending():
                     Gtk.main_iteration()
 
+            split_percentage = 100 * (1 - (cur.get("position") or 0.5))
             if cur["type"].endswith("v"):
-                box = box.split_v_no_save()
+                box = box.split_v_no_save(split_percentage)
             else:
-                box = box.split_h_no_save()
+                box = box.split_h_no_save(split_percentage)
             self.restore_box_layout(box.get_child1(), panes)
             self.restore_box_layout(box.get_child2(), panes)
         else:
@@ -277,8 +295,12 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
             self.get_notebook().terminal_attached(term)
 
     def set_last_terminal_focused(self, terminal):
+        moved = self.last_terminal_focused not in (None, terminal)
         self.last_terminal_focused = terminal
         self.get_notebook().set_last_terminal_focused(terminal)
+        if moved and self.guake:
+            # Show the title of the terminal the user has moved to
+            self.guake.on_terminal_title_changed(terminal, terminal)
 
     def get_last_terminal_focused(self, terminal):
         return self.last_terminal_focused
@@ -482,6 +504,9 @@ class TerminalBox(Gtk.Box, TerminalHolder):
         terminal_box.set_terminal(terminal)
         dual_terminal_box = DualTerminalBox(orientation)
         dual_terminal_box.set_position(position)
+        if not self.get_window().get_visible():
+            # The size is not known until the window is shown
+            dual_terminal_box.set_ratio_when_shown(1 - split_percentage / 100)
         parent.replace_child(self, dual_terminal_box)
         dual_terminal_box.set_child_first(self)
         dual_terminal_box.set_child_second(terminal_box)
@@ -567,6 +592,42 @@ class DualTerminalBox(Gtk.Paned, TerminalHolder):
             self.set_orientation(orientation=Gtk.Orientation.HORIZONTAL)
         else:
             self.set_orientation(orientation=Gtk.Orientation.VERTICAL)
+        self.saved_ratio = None
+        self.connect("notify::position", self.on_position_changed)
+
+    def get_size(self):
+        allocation = self.get_allocation()
+        if self.orient is DualTerminalBox.ORIENT_H:
+            return allocation.width
+        return allocation.height
+
+    def get_ratio(self):
+        """Part of the space used by the first child"""
+        if self.saved_ratio is not None:
+            return self.saved_ratio
+        size = self.get_size()
+        return round(self.get_position() / size, 4) if size > 1 else 0.5
+
+    def set_ratio_when_shown(self, ratio):
+        self.saved_ratio = ratio
+
+        def on_size_allocate(*args):
+            if self.get_window().get_visible() and self.get_size() > 1:
+                self.disconnect(handler)
+                GLib.idle_add(apply)
+
+        def apply():
+            self.set_position(round(self.get_size() * ratio))
+            self.saved_ratio = None
+            return GLib.SOURCE_REMOVE
+
+        handler = self.connect("size-allocate", on_size_allocate)
+
+    def on_position_changed(self, *args):
+        parent = self.get_parent()
+        guake = parent.get_guake() if parent else None
+        if guake and guake.window.get_visible():
+            guake.schedule_save_tabs()
 
     def set_child_first(self, terminal_holder):
         if isinstance(terminal_holder, TerminalHolder):

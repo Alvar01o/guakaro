@@ -3,11 +3,16 @@
 
 import uuid
 
-import dbus
 import pytest
 
+from guake.macos import IS_MACOS
 from guake.main import main
 from guake.main import rename_current_tab
+
+if IS_MACOS:
+    from guake.macos import dbus
+else:
+    import dbus
 
 TAB_UUID = str(uuid.uuid4())
 
@@ -58,7 +63,7 @@ def test_rename_current_tab_after_selecting_another_tab(monkeypatch, remote):
 def test_main_rename_current_tab(mocker, monkeypatch, remote, args, renames_calling_tab):
     monkeypatch.setenv("GUAKE_TAB_UUID", TAB_UUID)
     monkeypatch.setattr("sys.argv", ["guake", *args, "-r", "title"])
-    mocker.patch("dbus.SessionBus").return_value.get_object.return_value = remote
+    mocker.patch.object(dbus, "SessionBus").return_value.get_object.return_value = remote
     remote.get_tab_count.return_value = 2
 
     main()

@@ -43,7 +43,7 @@ EOF
 cat > "$app/Contents/MacOS/guakaro" <<EOF
 #!/bin/sh
 export PATH="$bin_dir:\$PATH"
-exec "$python" -m guake.main "\$@"
+exec "$python" -I -m guake.main "\$@"
 EOF
 chmod +x "$app/Contents/MacOS/guakaro"
 

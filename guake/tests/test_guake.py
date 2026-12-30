@@ -14,6 +14,7 @@ import guake.guake_app
 
 from guake.common import pixmapfile
 from guake.guake_app import Guake
+from guake.main import run_startup_script
 
 
 @pytest.fixture
@@ -25,6 +26,7 @@ def g(mocker, fs):
     fs.pause()
     g = Guake()
     fs.add_real_file(pixmapfile("guake-notification.png"))
+    fs.add_real_file(pixmapfile("guakaro-menubar.png"))
     fs.resume()
     return g
 
@@ -320,3 +322,58 @@ def test_rename_tab_uuid_in_another_workspace(g):
 def test_rename_tab_uuid_unknown(g):
     with pytest.raises(ValueError):
         g.rename_tab_uuid(str(uuid.uuid4()), "renamed")
+
+
+# Problems reported to Guake
+
+
+def test_blank_tab_name_restores_the_default_one(mocker, g):
+    # https://github.com/Guake/guake/issues/2195
+    mocker.patch.object(g, "compute_tab_title", return_value="default")
+    nb = g.get_notebook()
+    nb.rename_page(0, "custom", True)
+    nb.rename_page(0, " ", True)
+    assert nb.get_tab_text_index(0) == "default"
+    assert not nb.get_nth_page(0).custom_label_set
+
+
+def test_restore_tab_without_name(g):
+    # https://github.com/Guake/guake/issues/2195
+    nb = g.get_notebook()
+    _box, page_num, _terminal = nb.new_page_with_focus(label="", user_set=True, empty=True)
+    assert nb.get_tab_text_index(page_num) == "Terminal"
+
+
+def test_recompute_titles_of_every_tab(mocker, g):
+    # https://github.com/Guake/guake/issues/2321
+    g.add_tab()
+    nb = g.get_notebook()
+    nb.get_nth_page(0).get_terminals()[0].get_parent().split_v()
+    mocker.patch.object(g, "compute_tab_title", side_effect=lambda terminal: str(terminal.uuid))
+    g.recompute_tabs_titles()
+    for page_num, page in enumerate(nb.iter_pages()):
+        assert nb.get_tab_text_index(page_num) in [str(t.uuid) for t in page.get_terminals()]
+
+
+def test_save_panes_not_restored_yet(g):
+    # https://github.com/Guake/guake/issues/1968
+    term = {"type": "term", "directory": "/", "custom_colors": None}
+    inner = {"type": "dual_h", "directory": None, "position": 0.3}
+    panes = [{"type": "dual_v", "directory": None, "position": 0.7}, inner, term, term, term]
+    root, _page_num, _terminal = g.get_notebook().new_page_with_focus(label="x", empty=True)
+    root.restore_box_layout(root.child, list(panes))
+    saved = []
+    root.save_box_layout(root.child, saved)
+    assert saved == panes
+
+
+@pytest.mark.parametrize("script", ["/does/not/exist", "does-not-exist --option", "'", " "])
+def test_wrong_startup_script(script):
+    # https://github.com/Guake/guake/issues/2217
+    run_startup_script(script)
+
+
+def test_startup_script_with_arguments(mocker):
+    popen = mocker.patch("guake.main.subprocess.Popen")
+    run_startup_script("tmux new -s 'my session'")
+    popen.assert_called_once_with(["tmux", "new", "-s", "my session"])
