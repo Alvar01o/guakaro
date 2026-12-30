@@ -69,11 +69,8 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
   <section id="install"><div class="wrap two">
     <div>
       <h2>Install</h2>
-<pre>git clone https://github.com/Alvar01o/guakaro.git
-cd guakaro
-make macos-dev
-make macos-app
-open build/Guakaro.app</pre>
+<pre>brew install alvar01o/tap/guakaro
+open "$(brew --prefix guakaro)/Guakaro.app"</pre>
       <p>Then press <kbd>F12</kbd>, or <kbd>fn</kbd> + <kbd>F12</kbd> on most Mac keyboards.</p>
     </div>
     <div>
@@ -81,10 +78,9 @@ open build/Guakaro.app</pre>
       <ul>
         <li>macOS 26 with Apple Silicon. Other versions and Intel Macs have not been tested.</li>
         <li><a href="https://brew.sh">Homebrew</a></li>
-        <li>Xcode command line tools: <code>xcode-select --install</code></li>
         <li>About 1 GB of disk space</li>
       </ul>
-      <p>This is an early version, installed from the source code. See the <a href="https://github.com/Alvar01o/guakaro#known-limitations">known limitations</a>.</p>
+      <p>This is an early version. See the <a href="https://github.com/Alvar01o/guakaro#known-limitations">known limitations</a>.</p>
     </div>
   </div></section>
   <section><div class="wrap two">
