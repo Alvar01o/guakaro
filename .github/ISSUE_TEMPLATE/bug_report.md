@@ -22,7 +22,7 @@ assignees: ''
 
 <details><summary>Technical details</summary>
 
-Paste the output of `.venv/bin/guake --support`. If Guakaro does not start, paste the output of
-`make macos-run V=1`. Remove any personal information first.
+Paste the output of `guakaro --support`. If Guakaro does not start, paste the output of
+`guakaro --verbose`. Remove any personal information first.
 
 </details>

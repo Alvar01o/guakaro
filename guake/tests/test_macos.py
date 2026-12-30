@@ -224,6 +224,14 @@ def test_login_item(tmp_path, monkeypatch):
     assert not login_item.agent_file().exists()
 
 
+def test_login_item_survives_homebrew_upgrades(monkeypatch):
+    prefix = "/opt/homebrew"
+    monkeypatch.setattr(sys, "executable", f"{prefix}/Cellar/guakaro/0.1.1/libexec/bin/python")
+    assert login_item.python_path() == f"{prefix}/opt/guakaro/libexec/bin/python"
+    monkeypatch.setattr(sys, "executable", "/src/guakaro/.venv/bin/python")
+    assert login_item.python_path() == "/src/guakaro/.venv/bin/python"
+
+
 def test_notification_markup():
     assert notifications.plain_text("press <b>F12</b> &lt;now&gt;") == "press F12 <now>"
     assert notifications.plain_text(None) == ""

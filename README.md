@@ -15,8 +15,7 @@ Guakaro is a macOS port of [Guake](https://github.com/Guake/guake), the drop-dow
 GNOME. It is an independent project, not affiliated with or endorsed by the Guake team.
 
 > [!NOTE]
-> This is an early version. It is installed from the source code, and it has only been tested on
-> macOS 26 with Apple Silicon.
+> This is an early version. It has only been tested on macOS 26 with Apple Silicon.
 
 ## Features
 
@@ -37,8 +36,7 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 | --- | --- |
 | macOS | 26 (Tahoe) is the only version tested so far |
 | Processor | Apple Silicon. Intel has not been tested |
-| [Homebrew](https://brew.sh) | Installs GTK 3, VTE, PyGObject and Python |
-| Xcode command line tools | `xcode-select --install` |
+| [Homebrew](https://brew.sh) | Installs Guakaro along with GTK 3, VTE, PyGObject and Python |
 | Disk space | About 1 GB, mostly for the Homebrew packages |
 
 Reports from other versions of macOS and from Intel Macs are very welcome.
@@ -46,33 +44,36 @@ Reports from other versions of macOS and from Intel Macs are very welcome.
 ## Install
 
 ```sh
-git clone https://github.com/Alvar01o/guakaro.git
-cd guakaro
-make macos-dev    # Install the dependencies with Homebrew
-make macos-app    # Create build/Guakaro.app
-open build/Guakaro.app
+brew install alvar01o/tap/guakaro
+open "$(brew --prefix guakaro)/Guakaro.app"
 ```
 
-Guakaro has no Dock icon: look for it in the menu bar. The app runs the code in this folder, so
-keep the folder where it is.
-
-To start it when you log in, turn on **Start Guake at login** in the preferences.
+Guakaro has no Dock icon: look for it in the menu bar. To start it when you log in, turn on **Start
+Guake at login** in the preferences.
 
 ### Update
 
 ```sh
-git pull
-make macos-app
+brew upgrade guakaro
 ```
 
 Then quit Guakaro with <kbd>⌘Q</kbd> and open it again.
 
 ### Uninstall
 
-Turn off **Start Guake at login**, quit Guakaro, and remove this folder, `~/.config/guakaro` and
-`~/Library/Application Support/Guakaro`. The Homebrew packages can be removed with
-`brew uninstall gtk+3 vte3 pygobject3 adwaita-icon-theme gettext && brew autoremove`, unless
-something else needs them.
+Turn off **Start Guake at login**, quit Guakaro and run:
+
+```sh
+brew uninstall guakaro
+brew autoremove
+```
+
+Your settings stay in `~/.config/guakaro` and `~/Library/Application Support/Guakaro`. Remove both
+if you do not want them.
+
+### From the source code
+
+See the [contributing guide](CONTRIBUTING.md#set-up-the-project).
 
 ## Shortcuts
 
@@ -95,31 +96,31 @@ Press <kbd>F12</kbd> to show or hide the terminal. On most Mac keyboards that is
 
 ## Command line
 
-The `guake` command controls the running instance:
+The `guakaro` command controls the running instance:
 
 ```sh
-.venv/bin/guake                          # Show or hide the terminal
-.venv/bin/guake -n ~/projects            # Open a tab in a directory
-.venv/bin/guake -e "npm run dev"         # Run a command in a new tab
-.venv/bin/guake --split-vertical 50      # Split the current pane
-.venv/bin/guake --help                   # Everything else
+guakaro                          # Show or hide the terminal
+guakaro -n ~/projects            # Open a tab in a directory
+guakaro -e "npm run dev"         # Run a command in a new tab
+guakaro --split-vertical 50      # Split the current pane
+guakaro --help                   # Everything else
 ```
 
 ## Settings
 
-The settings and the saved tabs are in `~/.config/guakaro`. Use `guake --save-preferences FILE` and
-`guake --restore-preferences FILE` to move them to another Mac.
+The settings and the saved tabs are in `~/.config/guakaro`. Use `guakaro --save-preferences FILE`
+and `guakaro --restore-preferences FILE` to move them to another Mac.
 
 With a background image, the transparency setting controls how much of the image is visible. Remove
 the image to see the desktop through the terminal.
 
 ## Known limitations
 
-- There is no installer or self-contained app yet.
+- There is no self-contained app to download yet.
 - The interface still says Guake.
 - Separate tabs for each space are not available.
 - Notifications are shown on behalf of Script Editor.
-- The changes have not been tested on Linux. Use [Guake](https://github.com/Guake/guake) there.
+- It is only meant for macOS. Use [Guake](https://github.com/Guake/guake) on Linux.
 
 ## Contributing
 

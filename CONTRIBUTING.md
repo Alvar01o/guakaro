@@ -14,7 +14,7 @@ If the problem also happens with Guake on Linux, report it to
 ## Good places to start
 
 - Test it on an Intel Mac or on another version of macOS.
-- Package it with Homebrew, or as a self-contained and signed app.
+- Package it as a self-contained and signed app.
 - Give Guakaro its own name and icon in the interface.
 - Notifications under its own name instead of Script Editor.
 
@@ -22,7 +22,8 @@ For big changes, open an issue first so we can agree on the approach.
 
 ## Set up the project
 
-Check the [requirements](README.md#requirements), fork the repository and run:
+You need [Homebrew](https://brew.sh) and the Xcode command line tools (`xcode-select --install`).
+Fork the repository and run:
 
 ```sh
 git clone https://github.com/YOUR_USER/guakaro.git
@@ -37,7 +38,7 @@ Quit any other running instance first: a second one only shows or hides the firs
 | --- | --- |
 | `make macos-build` | After changing the default settings, the translations or `paths.py.in` |
 | `make macos-test` | Before sending a change. It opens windows briefly and uses temporary settings |
-| `make macos-app` | To create `build/Guakaro.app` |
+| `make macos-app` | To create `build/Guakaro.app`, which runs the code in this folder |
 
 ## Where things go
 
@@ -59,7 +60,7 @@ Quit any other running instance first: a second one only shows or hides the firs
    make macos-test
    ```
 
-4. Open the pull request, explain what changes for the user and include a screenshot if it is
+4. Open the pull request. The tests run automatically on macOS and Linux. Explain what changes for the user and include a screenshot if it is
    visible.
 
 By contributing you agree to license your work under the GPL, version 2 or later. Be kind and
