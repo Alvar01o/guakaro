@@ -76,7 +76,12 @@ class GeneralPage(ControlsPage):
         self.switches(card, "use_audible_bell")
         card.add_switch(None, self.get("prompt_on_quit"))
         self.row(card, self.label("lbl_prompt_on_close_tab"), "prompt_on_close_tab")
-        self.row(card, self.label("lb_search_engine"), "search_engine_select")
+        self.row(
+            card,
+            _("Search engine for the selected text"),
+            "search_engine_select",
+            description=_("For Search on Web, in the menu of the terminal"),
+        )
         self.get("custom_search").set_width_chars(28)
         self.row(card, self.label("lbl_custom_search"), "custom_search")
         self.add_section(_("Behavior"), card)

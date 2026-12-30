@@ -2064,6 +2064,14 @@ msgstr "Reanudar la grabación"
 msgid "Open recordings"
 msgstr "Abrir las grabaciones"
 
+#: guake/prefs_pages.py
+msgid "Search engine for the selected text"
+msgstr "Buscador para el texto seleccionado"
+
+#: guake/prefs_pages.py
+msgid "For Search on Web, in the menu of the terminal"
+msgstr "Para Buscar en la Web, en el menú de la terminal"
+
 #~ msgid "key binding error"
 #~ msgstr "Error al asignar tecla"
 
