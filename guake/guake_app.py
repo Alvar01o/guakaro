@@ -47,9 +47,12 @@ from guake import guake_version
 from guake import notifier
 from guake import vte_version
 from guake.about import AboutDialog
+from guake import projects
 from guake.common import gladefile
 from guake.common import pixmapfile
+from guake.dialogs import ProjectCommandsDialog
 from guake.dialogs import PromptQuitDialog
+from guake.globals import ALIGN_BOTTOM
 from guake.globals import MAX_TRANSPARENCY
 from guake.globals import NAME
 from guake.globals import PROMPT_ALWAYS
@@ -80,8 +83,10 @@ from guake.utils import get_server_time
 from guake.utils import save_tabs_when_changed
 
 if IS_MACOS:
+    from guake.macos import animation as macos_animation
     from guake.macos import application as macos_application
     from guake.macos.hotkeys import Hotkeys
+    from guake.macos.resize import ResizeHandle
 
     Keybinder = Hotkeys()
 else:
@@ -201,6 +206,8 @@ class Guake(SimpleGladeApp):
         self.window = self.get_widget("window-root")
         self.window.set_name("guake-terminal")
         self.window.set_keep_above(True)
+        if IS_MACOS:
+            self.animation = macos_animation.SlideAnimation(self.window)
         self.mainframe = self.get_widget("mainframe")
         self.mainframe.remove(self.get_widget("notebook-teminals"))
 
@@ -227,6 +234,8 @@ class Guake(SimpleGladeApp):
             self.terminal_spawned,
             self.page_deleted,
         )
+        if IS_MACOS:
+            self.resize_handle = ResizeHandle(self)
         self.notebook_manager.connect("notebook-created", self.notebook_created)
         self.notebook_manager.set_workspace(0)
         self.set_tab_position()
@@ -610,7 +619,7 @@ class Guake(SimpleGladeApp):
         if not self.win_prepare():
             return
 
-        if not self.window.get_property("visible"):
+        if self.hidden or not self.window.get_property("visible"):
             log.debug("Showing the terminal")
             self.show()
             server_time = get_server_time(self.window)
@@ -760,6 +769,8 @@ class Guake(SimpleGladeApp):
         #     glib.timeout_add_seconds(1, lambda: self.timeout_restore(time))
         #
 
+        animate = IS_MACOS and self.animation.prepare(self.animation_duration())
+
         log.debug("order to present and deiconify")
         self.window.present()
         self.window.deiconify()
@@ -769,6 +780,8 @@ class Guake(SimpleGladeApp):
                 self.window, self.settings.general.get_boolean("window-ontop")
             )
             macos_application.activate()
+            if animate:
+                self.animation.slide_in(self.animation_duration(), self.is_at_bottom())
         self.window.get_window().focus(time)
         self.window.set_type_hint(Gdk.WindowTypeHint.DOCK)
         self.window.set_type_hint(Gdk.WindowTypeHint.NORMAL)
@@ -800,17 +813,37 @@ class Guake(SimpleGladeApp):
         self.forceHide = True
         self.show()
 
-    def hide(self):
+    def hide_window(self):
+        if IS_MACOS:
+            self.animation.cancel()
+        self.window.hide()  # Don't use hide_all here!
+        if IS_MACOS:
+            macos_application.give_focus_back()
+
+    def animation_duration(self):
+        if macos_animation.reduce_motion():
+            return 0
+        return self.settings.general.get_int("window-animation")
+
+    def is_at_bottom(self):
+        return self.settings.general.get_int("window-valignment") == ALIGN_BOTTOM
+
+    def hide(self, animate=True):
         """Hides the main window of the terminal and sets the visible
         flag to False.
         """
         if not HidePrevention(self.window).may_hide():
             return
+        if IS_MACOS and self.hidden and self.animation.is_running():
+            return  # it is already sliding out
         self.hidden = True
         self.get_widget("window-root").unstick()
-        self.window.hide()  # Don't use hide_all here!
-        if IS_MACOS:
-            macos_application.give_focus_back()
+        if IS_MACOS and animate and self.window.get_visible() and self.animation_duration():
+            self.animation.slide_out(
+                self.animation_duration() * 2 // 3, self.is_at_bottom(), self.hide_window
+            )
+        else:
+            self.hide_window()
 
         # Hide popover
         self.notebook_manager.get_current_notebook().popover.hide()
@@ -820,7 +853,7 @@ class Guake(SimpleGladeApp):
             # when displayed, GTK might refuse to move the window (X or Y position). Just hide and
             # redisplay it so the final position is correct
             log.debug("FORCING HIDE")
-            self.hide()
+            self.hide(animate=False)
             log.debug("FORCING SHOW")
             self.show()
 
@@ -1228,7 +1261,7 @@ class Guake(SimpleGladeApp):
             pass
 
         current_directory = term.get_current_directory()
-        if current_directory != term.directory:
+        if current_directory != getattr(term, "directory", current_directory):
             term.directory = current_directory
             terminal_directory_changed(self)
 
@@ -1319,6 +1352,62 @@ class Guake(SimpleGladeApp):
         self.get_notebook().new_page_with_focus(
             directory, position=position, open_tab_cwd=open_tab_cwd
         )
+
+    def open_project_later(self, directory):
+        """Open a project without making the caller wait for the answer of the user"""
+
+        def open_project():
+            try:
+                self.open_project(projects.load(directory))
+            except projects.ProjectError as error:
+                log.error("%s: %s", directory, error)
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(open_project)
+
+    def open_project(self, project):
+        """Open the tabs of a project, or go to them if they are already open."""
+        if self.hidden:
+            self.show()
+        restored = []
+        for page in self.get_notebook().iter_pages():
+            if getattr(page, "project", None) == project.directory:
+                if not page.project_restored:
+                    self.get_notebook().set_current_page(self.get_notebook().page_num(page))
+                    return
+                restored.append(page)
+
+        run_commands = True
+        trusted = projects.TrustStore(self.get_xdg_config_directory())
+        if project.commands() and not trusted.is_trusted(project):
+            HidePrevention(self.window).prevent()
+            response = ProjectCommandsDialog(self.window, project).ask()
+            HidePrevention(self.window).allow()
+            if response not in (ProjectCommandsDialog.RUN, ProjectCommandsDialog.ONLY_OPEN):
+                return
+            run_commands = response == ProjectCommandsDialog.RUN
+            if run_commands:
+                trusted.trust(project)
+
+        notebook = self.get_notebook()
+        first = None
+        for tab in project.tabs:
+            page, page_num, _terminal = notebook.new_page_with_focus(
+                label=tab.name, user_set=True, empty=True
+            )
+            page.project = project.directory
+            page.project_restored = False
+            notebook.get_tab_label(page).set_color(tab.color)
+            page.restore_box_layout(page.child, projects.layout_panes(tab, run_commands))
+            first = page if first is None else first
+        # The tabs of the previous session have the folders of the project, but not its commands
+        for page in restored:
+            if not notebook.get_running_fg_processes_page(page):
+                notebook.delete_page(notebook.page_num(page))
+        notebook.set_current_page(notebook.page_num(first))
+        self.set_terminal_focus()
+        if self.settings.general.get_boolean("save-tabs-when-changed"):
+            self.save_tabs()
 
     def find_tab(self, directory=None):
         log.debug("find")
@@ -1474,6 +1563,8 @@ class Guake(SimpleGladeApp):
                             "panes": panes,
                             "label": nb.get_tab_text_index(index),
                             "custom_label_set": getattr(page, "custom_label_set", False),
+                            "color": nb.get_tab_label(page).get_color(),
+                            "project": getattr(page, "project", None),
                         }
                     )
                 except FileNotFoundError:
@@ -1578,6 +1669,9 @@ class Guake(SimpleGladeApp):
                             box, page_num, term = nb.new_page_with_focus(
                                 label=tab["label"], user_set=tab["custom_label_set"], empty=True
                             )
+                            box.project = tab.get("project")
+                            box.project_restored = True
+                            nb.get_tab_label(box).set_color(tab.get("color"))
                             box.restore_box_layout(box.child, tab["panes"])
                         else:
                             directory = (

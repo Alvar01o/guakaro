@@ -165,6 +165,30 @@ class GuakeTerminal(Vte.Terminal):
         else:
             super().feed_child(resolved_cmdline, len(resolved_cmdline))
 
+    def execute_when_ready(self, command, quiet_ms=150, timeout_ms=3000):
+        """Execute a command once the shell has shown its prompt, that is, when it stops writing."""
+        sources = {}
+
+        def execute():
+            self.disconnect(handler)
+            for source in sources.values():
+                GLib.source_remove(source)
+            sources.clear()
+            self.execute_command(command)
+
+        def on_timeout(name):
+            sources.pop(name)
+            execute()
+            return GLib.SOURCE_REMOVE
+
+        def on_contents_changed(*args):
+            if "quiet" in sources:
+                GLib.source_remove(sources["quiet"])
+            sources["quiet"] = GLib.timeout_add(quiet_ms, on_timeout, "quiet")
+
+        handler = self.connect("contents-changed", on_contents_changed)
+        sources["limit"] = GLib.timeout_add(timeout_ms, on_timeout, "limit")
+
     def execute_command(self, command):
         if command[-1] != "\n":
             command += "\n"

@@ -3,6 +3,7 @@
 
 import ctypes
 import logging
+import platform
 
 import gi
 
@@ -29,6 +30,16 @@ _objc.objc_getClass.restype = ctypes.c_void_p
 _objc.objc_getClass.argtypes = [ctypes.c_char_p]
 _objc.sel_registerName.restype = ctypes.c_void_p
 _objc.sel_registerName.argtypes = [ctypes.c_char_p]
+_objc.object_getClass.restype = ctypes.c_void_p
+_objc.object_getClass.argtypes = [ctypes.c_void_p]
+_objc.class_getInstanceMethod.restype = ctypes.c_void_p
+_objc.class_getInstanceMethod.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+_objc.method_getImplementation.restype = ctypes.c_void_p
+_objc.method_getImplementation.argtypes = [ctypes.c_void_p]
+_objc.method_getTypeEncoding.restype = ctypes.c_char_p
+_objc.method_getTypeEncoding.argtypes = [ctypes.c_void_p]
+_objc.class_replaceMethod.restype = ctypes.c_void_p
+_objc.class_replaceMethod.argtypes = [ctypes.c_void_p] * 3 + [ctypes.c_char_p]
 _gdk = load_library("libgdk-3.0.dylib")
 _gdk.gdk_quartz_window_get_nswindow.restype = ctypes.c_void_p
 _gdk.gdk_quartz_window_get_nswindow.argtypes = [ctypes.c_void_p]
@@ -43,8 +54,41 @@ class Size(ctypes.Structure):
 def send(receiver, selector, *args, restype=None, argtypes=()):
     """Send an Objective-C message."""
     prototype = ctypes.CFUNCTYPE(restype, ctypes.c_void_p, ctypes.c_void_p, *argtypes)
-    function = prototype(("objc_msgSend", _objc))
+    # Intel processors return the big structures in another way
+    big = isinstance(restype, type(ctypes.Structure)) and ctypes.sizeof(restype) > 16
+    name = "objc_msgSend_stret" if big and platform.machine() == "x86_64" else "objc_msgSend"
+    function = prototype((name, _objc))
     return function(receiver, _objc.sel_registerName(selector.encode()), *args)
+
+
+def get_class(name):
+    return _objc.objc_getClass(name.encode())
+
+
+def get_ns_window(window):
+    """The NSWindow of a realized GTK window"""
+    # The hash of a PyGObject wrapper is the address of the wrapped object
+    return _gdk.gdk_quartz_window_get_nswindow(hash(window.get_window()))
+
+
+def allow_outside_screen(ns_window):
+    """Allow a window without borders to leave the screen. Return a function to undo it.
+
+    macOS keeps the windows below the menu bar by asking them for a corrected frame. Meanwhile
+    the answer comes from another method, which returns the same frame when there are no borders.
+    """
+    window_class = _objc.object_getClass(ns_window)
+    selector = _objc.sel_registerName(b"constrainFrameRect:toScreen:")
+    method = _objc.class_getInstanceMethod(window_class, selector)
+    encoding = _objc.method_getTypeEncoding(method)
+    original = _objc.method_getImplementation(method)
+    identity = _objc.method_getImplementation(
+        _objc.class_getInstanceMethod(
+            window_class, _objc.sel_registerName(b"contentRectForFrameRect:")
+        )
+    )
+    _objc.class_replaceMethod(window_class, selector, identity, encoding)
+    return lambda: _objc.class_replaceMethod(window_class, selector, original, encoding)
 
 
 def shared_application():
@@ -91,20 +135,19 @@ def activate():
     send(application, "activateIgnoringOtherApps:", True, argtypes=(ctypes.c_bool,))
 
 
-def setup_window(window, on_top):
+def setup_window(window, on_top, level=FLOATING_WINDOW_LEVEL):
     """Show the window on every space, even over full screen applications.
 
     It must be called every time the window is shown because GDK resets the level.
     """
-    # The hash of a PyGObject wrapper is the address of the wrapped object
-    ns_window = _gdk.gdk_quartz_window_get_nswindow(hash(window.get_window()))
+    ns_window = get_ns_window(window)
     send(
         ns_window,
         "setCollectionBehavior:",
         CAN_JOIN_ALL_SPACES | FULL_SCREEN_AUXILIARY,
         argtypes=(ctypes.c_ulong,),
     )
-    level = FLOATING_WINDOW_LEVEL if on_top else NORMAL_WINDOW_LEVEL
+    level = level if on_top else NORMAL_WINDOW_LEVEL
     send(ns_window, "setLevel:", level, argtypes=(ctypes.c_long,))
 
 

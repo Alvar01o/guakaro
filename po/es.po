@@ -1560,11 +1560,11 @@ msgstr ""
 
 #: guake/data/prefs.glade:472
 msgid "Copy on select"
-msgstr ""
+msgstr "Copiar al seleccionar"
 
 #: guake/data/prefs.glade:517
 msgid "Use system default theme"
-msgstr ""
+msgstr "Usar el tema del sistema"
 
 #: guake/data/prefs.glade:547
 msgid "GTK Theme:"
@@ -1635,6 +1635,216 @@ msgstr ""
 #: guake/data/prefs.glade:2172
 msgid "Line Width Scale (VTE >= 0.52)"
 msgstr ""
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Background"
+msgstr "Fondo"
+
+msgid "Change this color"
+msgstr "Cambiar este color"
+
+msgid "Use the font of the system"
+msgstr "Usar la fuente del sistema"
+
+msgid "Font"
+msgstr "Fuente"
+
+msgid "Line height"
+msgstr "Altura de línea"
+
+msgid "Character width"
+msgstr "Ancho de letra"
+
+msgid "Bold text"
+msgstr "Texto en negrita"
+
+msgid "Bright colors in bold text"
+msgstr "Colores vivos en la negrita"
+
+msgid "Cursor shape"
+msgstr "Forma del cursor"
+
+msgid "Cursor blinking"
+msgstr "Parpadeo del cursor"
+
+msgid "Transparency"
+msgstr "Transparencia"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Notification when it starts"
+msgstr "Notificación al iniciar"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "Open the tabs of the last session"
+msgstr "Abrir las pestañas de la última sesión"
+
+msgid "Save the tabs when they change"
+msgstr "Guardar las pestañas cuando cambien"
+
+msgid "If not, use Save Tabs in the menu of the terminal"
+msgstr "Si no, se guardan desde el menú de la terminal"
+
+msgid "Notification when they are opened"
+msgstr "Notificación al abrirlas"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Behavior"
+msgstr "Comportamiento"
+
+msgid "Interface"
+msgstr "Interfaz"
+
+msgid "Read the settings of each folder"
+msgstr "Leer los ajustes de cada carpeta"
+
+msgid "From a file called .guake.yml"
+msgstr "De un archivo llamado .guake.yml"
+
+msgid "Advanced"
+msgstr "Avanzado"
+
+msgid "Distance to the side"
+msgstr "Distancia al lateral"
+
+msgid "Distance to the edge"
+msgstr "Distancia al borde"
+
+msgid "Open from the bottom of the screen"
+msgstr "Abrir desde abajo de la pantalla"
+
+msgid "Open on the screen where the mouse is"
+msgstr "Abrir en la pantalla donde está el ratón"
+
+msgid "Size and position"
+msgstr "Tamaño y posición"
+
+msgid "Hide when another app is used"
+msgstr "Ocultar al usar otra aplicación"
+
+msgid "Wait before hiding"
+msgstr "Esperar antes de ocultar"
+
+msgid "It stays if you come back to it soon"
+msgstr "Se queda si vuelves enseguida"
+
+msgid "Focus the terminal if it is already open"
+msgstr "Ir a la terminal si ya está abierta"
+
+msgid "The shortcut only hides it when you are using it"
+msgstr "El atajo solo la oculta si la estás usando"
+
+msgid "Name the tabs with the title of their program"
+msgstr "Nombrar las pestañas con el título de su programa"
+
+msgid "Tabs"
+msgstr "Pestañas"
+
+msgid "The shell has to support the --login option"
+msgstr "La shell debe admitir la opción --login"
+
+msgid "When something is written"
+msgstr "Cuando se escriba algo en la terminal"
+
+msgid "When a key is pressed"
+msgstr "Al pulsar una tecla"
+
+msgid "Scroll to the bottom"
+msgstr "Ir al final"
+
+msgid "Files it recognizes"
+msgstr "Archivos que reconoce"
+
+msgid "Icon in the menu bar"
+msgstr "Icono en la barra de menús"
+
+msgid "In pixels, when it is on the left or on the right"
+msgstr "En píxeles, si está a la izquierda o a la derecha"
+
+msgid "In pixels"
+msgstr "En píxeles"
+
+msgid "Open files with Command + click"
+msgstr "Abrir archivos con Comando + clic"
+
+msgid "Search themes"
+msgstr "Buscar temas"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Dark"
+msgstr "Oscuros"
+
+msgid "Light"
+msgstr "Claros"
+
+msgid "No themes found"
+msgstr "No hay temas con ese nombre"
+
+msgid "Cool"
+msgstr "Fríos"
+
+msgid "Blue and violet, with soft colors"
+msgstr "Azules y violetas, con colores suaves"
+
+msgid "Neutral"
+msgstr "Neutros"
+
+msgid "Blacks and grays, with bright colors"
+msgstr "Negros y grises, con colores vivos"
+
+msgid "Natural"
+msgstr "Naturales"
+
+msgid "Tones of earth and forest"
+msgstr "Tonos de tierra y bosque"
+
+msgid "For well-lit places"
+msgstr "Para lugares con mucha luz"
+
+msgid "Classic"
+msgstr "Clásicos"
+
+msgid "All those of Guake"
+msgstr "Todos los de Guake"
+
+msgid "Slide the window in and out"
+msgstr "Deslizar la ventana al abrir y cerrar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Open without running them"
+msgstr "Abrir sin ejecutarlos"
+
+msgid "Run commands"
+msgstr "Ejecutar los comandos"
+
+msgid "Open project"
+msgstr "Abrir proyecto"
+
+msgid "Only run them if you trust its author. You will be asked again if they change."
+msgstr "Ejecútalos solo si confías en su autor. Se te preguntará otra vez si cambian."
+
+msgid "Do you want to run the commands of this project?"
+msgstr "¿Quieres ejecutar los comandos de este proyecto?"
+
+msgid "Search Engine:"
+msgstr "Buscador:"
+
+msgid "Custom Search:"
+msgstr "Otro buscador:"
 
 #~ msgid "key binding error"
 #~ msgstr "Error al asignar tecla"

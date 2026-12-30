@@ -2,6 +2,7 @@
 """Translations. Python is not linked to libintl on macOS, but GTK is."""
 
 import os
+import re
 
 from ctypes import c_char_p
 
@@ -16,9 +17,14 @@ _libintl.libintl_bindtextdomain.argtypes = [c_char_p, c_char_p]
 _libintl.libintl_bind_textdomain_codeset.argtypes = [c_char_p, c_char_p]
 
 
+def rename(text):
+    """Change the name of the application, but not the commands and files called "guake"."""
+    return re.sub(r"\bGuake\b", "Guakaro", text) if text else text
+
+
 def gettext(message):
     # An empty message would return the header of the translation file
-    return _libintl.libintl_gettext(message.encode()).decode() if message else message
+    return rename(_libintl.libintl_gettext(message.encode()).decode()) if message else message
 
 
 def bindtextdomain(domain, directory):

@@ -5,6 +5,7 @@ import pytest
 
 from guake import guake_version
 from guake.about import AboutDialog
+from guake.macos import IS_MACOS
 
 
 @pytest.fixture
@@ -19,4 +20,6 @@ def test_version_test(dialog):
 
 
 def test_title(dialog):
-    assert dialog.get_widget("aboutdialog").get_title() == "About Guake"
+    assert dialog.get_widget("aboutdialog").get_title() == (
+        "About Guakaro" if IS_MACOS else "About Guake"
+    )

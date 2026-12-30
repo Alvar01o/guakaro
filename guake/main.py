@@ -55,6 +55,7 @@ os.environ["GDK_BACKEND"] = "quartz" if IS_MACOS else "x11"
 if "GUAKE_ENABLE_WAYLAND" in os.environ and not IS_MACOS:
     os.environ["GDK_BACKEND"] = "wayland"
 
+from guake import projects
 from guake.globals import NAME
 from guake.globals import bindtextdomain
 from guake.support import print_support
@@ -122,11 +123,12 @@ def main():
         setup_environment()
 
     # do not use version keywords here, pbr might be slow to find the version of Guake module
-    parser = ArgumentParser()
+    parser = ArgumentParser(prog="guakaro" if IS_MACOS else None)
     parser.add_argument(
         "path",
         nargs="?",
-        help="Add a new tab at designated path when a path is provided and no other options",
+        help="Add a new tab at designated path when a path is provided and no other options. "
+        f"If it has a {projects.FILE_NAME} file, open the tabs and run the commands of the project",
     )
 
     parser.add_argument(
@@ -570,7 +572,14 @@ def main():
         # late loading of the Guake object, to speed up dbus comm
         from guake.guake_app import Guake
 
+        if IS_MACOS:
+            from guake.macos.welcome import WelcomeWindow
+            from guake.macos.welcome import is_first_run
+
+        first_run = IS_MACOS and is_first_run()
         instance = Guake()
+        if first_run:
+            WelcomeWindow(instance).present_above()
         remote_object = DbusManager(instance)
 
     only_show_hide = True
@@ -601,7 +610,14 @@ def main():
         only_show_hide = options.show
 
     if options.path and len(sys.argv) == 2:
-        remote_object.add_tab(os.path.abspath(options.path))
+        if projects.find(options.path):
+            try:
+                projects.load(options.path)
+            except projects.ProjectError as error:
+                sys.exit(f"{projects.FILE_NAME}: {error}")
+            remote_object.open_project(os.path.abspath(options.path))
+        else:
+            remote_object.add_tab(os.path.abspath(options.path))
         only_show_hide = options.show
 
     if options.select_tab:

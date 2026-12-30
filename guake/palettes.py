@@ -18,6 +18,8 @@ Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301 USA
 """
 
+from guake.themes import THEMES
+
 # index 00: Host
 # index 01: Syntax string
 # index 02: Command
@@ -1053,3 +1055,5 @@ PALETTES = {
         "#CFCFCFCFCFCF:#D9D9E6E6F2F2:#19191F1F1D1D"
     ),
 }
+
+PALETTES.update(THEMES)

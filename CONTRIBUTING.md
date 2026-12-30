@@ -13,9 +13,9 @@ If the problem also happens with Guake on Linux, report it to
 
 ## Good places to start
 
-- Test it on an Intel Mac or on another version of macOS.
+- Test it on an Intel Mac, on another version of macOS or with several monitors.
 - Package it as a self-contained and signed app.
-- Give Guakaro its own name and icon in the interface.
+- Translate the texts which are new in Guakaro, such as those of the preferences. Spanish is done.
 - Notifications under its own name instead of Script Editor.
 
 For big changes, open an issue first so we can agree on the approach.
@@ -61,8 +61,8 @@ Quit any other running instance first: a second one only shows or hides the firs
    make macos-test
    ```
 
-4. Open the pull request. The tests run automatically on macOS and Linux. Explain what changes for the user and include a screenshot if it is
-   visible.
+4. Open the pull request. The tests run automatically on macOS and Linux. Explain what changes for
+   the user and include a screenshot if it is visible.
 
 By contributing you agree to license your work under the GPL, version 2 or later. Be kind and
 assume good intentions: everybody here is a volunteer.

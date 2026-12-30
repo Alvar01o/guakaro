@@ -82,6 +82,10 @@ class DbusManager(dbus.service.Object):
     def add_tab(self, directory=""):
         return self.guake.add_tab(directory)
 
+    @dbus.service.method(DBUS_NAME, in_signature="s")
+    def open_project(self, directory):
+        self.guake.open_project_later(directory)
+
     @dbus.service.method(DBUS_NAME)
     def close_tab(self):
         self.guake.close_tab()

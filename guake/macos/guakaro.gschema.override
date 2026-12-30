@@ -2,6 +2,7 @@
 
 [guake.general]
 use-login-shell=true
+window-animation=180
 use-default-font=false
 quick-open-command-line='open -t %(file_path)s'
 custom-command-file='~/.config/guakaro/custom_command.json'

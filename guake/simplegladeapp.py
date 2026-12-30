@@ -26,6 +26,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos import branding
+
 import tokenize
 
 
@@ -62,6 +67,8 @@ class SimpleGladeApp:
 
         self.builder = Gtk.Builder()
         self.builder.add_from_file(self.glade_path)
+        if IS_MACOS:
+            branding.rename_widgets(self.builder.get_objects())
 
         if root:
             self.main_widget = self.builder.get_object(root)
