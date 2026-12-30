@@ -15,7 +15,7 @@ If the problem also happens with Guake on Linux, report it to
 
 - Test it on an Intel Mac, on another version of macOS or with several monitors.
 - Package it as a self-contained and signed app.
-- Translate the texts which are new in Guakaro, such as the welcome window.
+- Translate the texts which are new in Guakaro, such as those of the preferences. Spanish is done.
 - Notifications under its own name instead of Script Editor.
 
 For big changes, open an issue first so we can agree on the approach.

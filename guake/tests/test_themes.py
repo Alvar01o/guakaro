@@ -1,7 +1,9 @@
 # -*- coding: utf-8; -*-
 # pylint: disable=redefined-outer-name
+import gi
 import pytest
 
+gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk
 
 from guake import palettes

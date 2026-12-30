@@ -31,8 +31,6 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import Gtk
 
-from guake.appearance import AppearancePage
-from guake.appearance import set_up_window
 from guake.common import ShowableError
 from guake.common import get_binaries_from_path
 from guake.common import gladefile
@@ -54,6 +52,8 @@ from guake.macos import preferences as macos_preferences
 from guake.paths import AUTOSTART_FOLDER
 from guake.paths import LOCALE_DIR
 from guake.paths import LOGIN_DESTOP_PATH
+from guake.prefs_layout import set_up_window
+from guake.prefs_pages import set_up_pages
 from guake.simplegladeapp import SimpleGladeApp
 from guake.terminal import GuakeTerminal
 from guake.theme import list_all_themes
@@ -693,8 +693,7 @@ class PrefsDialog(SimpleGladeApp):
         self.get_widget("config-window").connect("destroy", self.on_destroy)
         self.make_pages_scrollable()
         set_up_window(self)
-        if IS_MACOS:
-            macos_preferences.add_animation_option(self)
+        self.animation_option = macos_preferences.animation_option(settings) if IS_MACOS else None
 
         # images
         ipath = pixmapfile("guake-notification.png")
@@ -755,6 +754,7 @@ class PrefsDialog(SimpleGladeApp):
         self.populate_display_n()
         self.populate_gtk_theme_names()
         self.load_configs()
+        set_up_pages(self)
         self.get_widget("config-window").hide()
 
     def show(self):
@@ -1262,11 +1262,7 @@ class PrefsDialog(SimpleGladeApp):
         self.get_widget("background_image_layout_mode").set_active(value)
 
         # palette
-        old_page = self.get_widget("vbox6")
-        parent = old_page.get_parent()
-        page = AppearancePage(self)
-        parent.remove(old_page)
-        parent.add(page)
+        self.set_palette_colors(self.settings.styleFont.get_string("palette"))
 
         # cursor shape
         value = self.settings.style.get_int("cursor-shape")
