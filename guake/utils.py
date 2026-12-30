@@ -27,6 +27,8 @@ import subprocess
 import time
 import yaml
 
+from urllib.parse import quote_plus
+
 import cairo
 
 import gi
@@ -41,6 +43,8 @@ from guake.globals import ALIGN_CENTER
 from guake.globals import ALIGN_LEFT
 from guake.globals import ALIGN_RIGHT
 from guake.globals import ALIGN_TOP
+from guake.globals import CUSTOM_ENGINE
+from guake.globals import ENGINES
 from guake.macos import IS_MACOS
 
 if IS_MACOS:
@@ -593,3 +597,26 @@ def get_process_name(pid):
 
     match = re.match(r"\d+ \(([^)]+)\)", status)
     return match.group(1) if match else None
+
+
+def web_search_url(text, engine, custom_engine=""):
+    """Address to search a text with an engine, or with Google if it is not known"""
+    address = ENGINES.get(engine, ENGINES[0])
+    if engine == CUSTOM_ENGINE and custom_engine.strip():
+        address = custom_engine.strip().removeprefix("http://").removeprefix("https://")
+    return f"https://{address}{quote_plus(text)}"
+
+
+def search_on_web(terminal, window, settings):
+    """Search the selected text with the engine of the preferences"""
+    if not terminal or not terminal.get_has_selection():
+        return
+    terminal.copy_clipboard()
+    text = Gtk.Clipboard.get_default(window.get_display()).wait_for_text()
+    if text and text.strip():
+        url = web_search_url(
+            text.strip(),
+            settings.general.get_int("search-engine"),
+            settings.general.get_string("custom-search-engine"),
+        )
+        Gtk.show_uri(window.get_screen(), url, get_server_time(window))

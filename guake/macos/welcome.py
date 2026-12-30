@@ -16,6 +16,8 @@ from guake.macos import application
 from guake.macos import config_dir
 from guake.macos.hotkeys import parse_accelerator
 from guake.macos.settings import settings_file
+from guake.recorder import SessionRecorder
+from guake.recordings import DAYS_KEPT
 
 SHORTCUTS = {
     "F12": "F12",
@@ -96,6 +98,20 @@ class WelcomeWindow(Gtk.Window):
         self.login.set_active(self.settings.general.get_boolean("start-at-login"))
         content.add(self.login)
 
+        self.record = Gtk.CheckButton(label="Record what every terminal shows")
+        self.record.set_active(self.settings.general.get_boolean("record-terminals"))
+        if SessionRecorder.is_supported():
+            content.add(self.record)
+            hint = Gtk.Label(
+                label="To find an error that is no longer on the screen. It also saves any\n"
+                "password or key that a command shows, in a private folder of this Mac\n"
+                f"for {DAYS_KEPT} days.",
+                xalign=0,
+                margin_start=24,
+            )
+            hint.get_style_context().add_class("dim-label")
+            content.add(hint)
+
         self.start = Gtk.Button(label="Start", halign=Gtk.Align.END, margin_top=8)
         self.start.get_style_context().add_class("suggested-action")
         self.start.set_can_default(True)
@@ -125,3 +141,4 @@ class WelcomeWindow(Gtk.Window):
     def on_destroy(self, *args):
         # Saving a setting also prevents this window from being shown again
         self.settings.general.set_boolean("start-at-login", self.login.get_active())
+        self.settings.general.set_boolean("record-terminals", self.record.get_active())

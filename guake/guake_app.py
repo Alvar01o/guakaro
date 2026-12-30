@@ -30,7 +30,6 @@ import uuid
 from pathlib import Path
 from threading import Thread
 from time import sleep
-from urllib.parse import quote_plus
 from xml.sax.saxutils import escape as xml_escape
 
 import gi
@@ -45,9 +44,11 @@ from gi.repository import Gtk
 from guake import gtk_version
 from guake import guake_version
 from guake import notifier
+from guake import recordings
 from guake import vte_version
 from guake.about import AboutDialog
 from guake import projects
+from guake.command_finder import CommandFinder
 from guake.command_watcher import CommandWatcher
 from guake.command_watcher import SECONDS_BETWEEN_CHECKS
 from guake.common import gladefile
@@ -82,6 +83,7 @@ from guake.utils import HidePrevention
 from guake.utils import RectCalculator
 from guake.utils import TabNameUtils
 from guake.utils import get_server_time
+from guake.utils import search_on_web
 from guake.utils import save_tabs_when_changed
 
 if IS_MACOS:
@@ -231,6 +233,12 @@ class Guake(SimpleGladeApp):
         # Notify about the commands which finish while doing something else
         self.command_watcher = CommandWatcher(self)
         GLib.timeout_add_seconds(SECONDS_BETWEEN_CHECKS, self.command_watcher.check)
+
+        # Also if they are not made any more
+        recordings.clean()
+        GLib.timeout_add_seconds(
+            recordings.SECONDS_BETWEEN_CLEANINGS, lambda: (recordings.clean(), True)[-1]
+        )
 
         # Workspace tracking
         self.notebook_manager = NotebookManager(
@@ -1177,6 +1185,30 @@ class Guake(SimpleGladeApp):
         self.get_notebook().get_current_terminal().paste_clipboard()
         return True
 
+    def saved_commands_file(self):
+        filename = self.settings.general.get_string("custom-command-file")
+        if not filename:
+            self.settings.general.reset("custom-command-file")
+            filename = self.settings.general.get_string("custom-command-file")
+        return filename
+
+    def find_command(self, terminal):
+        """Choose a saved command to run it, or only to write it, in a terminal"""
+        HidePrevention(self.window).prevent()
+        chosen = CommandFinder(self.window, self.saved_commands_file()).ask()
+        HidePrevention(self.window).allow()
+        terminal.grab_focus()
+        if chosen:
+            command, run = chosen
+            if run:
+                terminal.execute_command(command)
+            else:
+                terminal.feed_child(command)
+
+    def accel_search_commands(self, *args):
+        self.find_command(self.get_notebook().get_current_terminal())
+        return True
+
     def accel_select_all(self, *args):
         self.get_notebook().get_current_terminal().select_all()
         return True
@@ -1511,18 +1543,7 @@ class Guake(SimpleGladeApp):
 
     def search_on_web(self, *args):
         """Search for the selected text on the web"""
-        # TODO KEYBINDINGS ONLY
-        current_term = self.get_notebook().get_current_terminal()
-
-        if current_term.get_has_selection():
-            current_term.copy_clipboard()
-            guake_clipboard = Gtk.Clipboard.get_default(self.window.get_display())
-            search_query = guake_clipboard.wait_for_text()
-            search_query = quote_plus(search_query)
-            if search_query:
-                # TODO: search provider should be selectable.
-                search_url = f"https://www.google.com/search?q={search_query}&safe=off"
-                Gtk.show_uri(self.window.get_screen(), search_url, get_server_time(self.window))
+        search_on_web(self.get_notebook().get_current_terminal(), self.window, self.settings)
         return True
 
     def set_tab_position(self, *args):

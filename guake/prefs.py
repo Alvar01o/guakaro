@@ -42,6 +42,7 @@ from guake.globals import ALIGN_LEFT
 from guake.globals import ALIGN_RIGHT
 from guake.globals import ALIGN_TOP
 from guake.globals import ALWAYS_ON_PRIMARY
+from guake.globals import CUSTOM_ENGINE
 from guake.globals import ENGINES
 from guake.globals import MAX_TRANSPARENCY
 from guake.globals import NAME
@@ -189,6 +190,7 @@ HOTKEYS = [
         "label": _("Extra features"),
         "key": "extra",
         "keys": [
+            {"key": "search-commands", "label": _("Saved commands")},
             {"key": "search-on-web", "label": _("Search selected text on web")},
             {
                 "key": "open-link-under-terminal-cursor",
@@ -309,12 +311,14 @@ class PrefsCallbacks:
         """
         custom_search = self.prefDlg.get_widget("custom_search")
         # if 'Custom' is selected make the search engine input editable
-        if combo.get_active() not in ENGINES:
+        engine = combo.get_active()
+        if engine not in ENGINES:
+            engine = CUSTOM_ENGINE
             custom_search.set_sensitive(True)
         else:
             # make read-only
             custom_search.set_sensitive(False)
-        self.settings.general.set_int("search-engine", combo.get_active())
+        self.settings.general.set_int("search-engine", engine)
 
     def on_custom_search_changed(self, edt):
         """Sets the 'custom-search-engine' property in dconf"""
@@ -1048,13 +1052,11 @@ class PrefsDialog(SimpleGladeApp):
         value = self.settings.general.get_int("search-engine")
         custom_search = self.get_widget("custom_search")
         custom_search.set_text(self.settings.general.get_string("custom-search-engine"))
-        self.get_widget("search_engine_select").set_active(value)
+        # The custom one is the last in the list
+        position = len(ENGINES) if value == CUSTOM_ENGINE else value if value in ENGINES else 0
+        self.get_widget("search_engine_select").set_active(position)
         # if 'Custom' is selected make the search engine input editable
-        if value not in ENGINES:
-            # make read-only
-            custom_search.set_sensitive(True)
-        else:
-            custom_search.set_sensitive(False)
+        custom_search.set_sensitive(value == CUSTOM_ENGINE)
 
         # use system theme
         value = self.settings.general.get_boolean("gtk-use-system-default-theme")

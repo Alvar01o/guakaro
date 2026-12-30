@@ -46,12 +46,20 @@ from gi.repository import Gtk
 from gi.repository import Pango
 from gi.repository import Vte
 
-from guake.clipboard_bridge import ClipboardBridge
+from guake import clipboard_parser
+from guake.command_watcher import CommandWatcher
 from guake.common import clamp
+from guake.dialogs import PasteDialog
 from guake.globals import QUICK_OPEN_MATCHERS
 from guake.globals import TERMINAL_MATCH_EXPRS
 from guake.globals import TERMINAL_MATCH_TAGS
+from guake.highlighter import Highlighter
 from guake.macos import IS_MACOS
+from guake.output_bridge import OutputBridge
+from guake import recordings
+from guake.recorder import SessionRecorder
+from guake.utils import HidePrevention
+from guake.utils import get_process_name
 
 if IS_MACOS:
     from guake.macos.process import get_process_cwd
@@ -89,6 +97,11 @@ except Exception as e:
 LINK_MODIFIER = Gdk.ModifierType.MOD2_MASK if IS_MACOS else Gdk.ModifierType.CONTROL_MASK
 
 
+# The programs which give what they receive to a shell, here or in another computer
+SHELLS = {"bash", "dash", "fish", "ksh", "nu", "pwsh", "sh", "tcsh", "xonsh", "zsh"}
+REMOTE_SHELLS = {"docker", "kubectl", "mosh-client", "podman", "ssh", "su", "sudo", "telnet"}
+
+
 def halt(loc):
     code.interact(local=loc)
 
@@ -123,6 +136,8 @@ class GuakeTerminal(Vte.Terminal):
         self._pid = None
         # The one of the shell, even if VTE has another one because of the clipboard bridge
         self.shell_pty = None
+        self.output_bridge = None
+        self.recorder = None
         self.found_link = None
         self.uuid = uuid.uuid4()
 
@@ -130,6 +145,8 @@ class GuakeTerminal(Vte.Terminal):
         self.custom_bgcolor = None
         self.custom_fgcolor = None
         self.custom_palette = None
+        self.palette_in_use = None
+        self.highlighter = Highlighter(self, self.guake.settings.general)
 
         self.setup_drag_and_drop()
 
@@ -209,6 +226,89 @@ class GuakeTerminal(Vte.Terminal):
         elif self.matched_value:
             guake_clipboard = Gtk.Clipboard.get_default(self.guake.window.get_display())
             guake_clipboard.set_text(self.matched_value, len(self.matched_value))
+
+    def is_shell_waiting(self):
+        """If what is pasted would be run as commands, as far as it can be known"""
+        process = CommandWatcher.foreground_process(self)
+        if process is None:
+            return True
+        name = (get_process_name(process) or "").lstrip("-")
+        return name in SHELLS or name in REMOTE_SHELLS
+
+    def paste_clipboard(self):
+        text = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()
+        if text and hasattr(self, "paste_text"):
+            self.paste(text, self.paste_text)
+        else:
+            super().paste_clipboard()
+
+    def paste(self, text, write):
+        """Paste a text, but ask before if it has several lines that a shell could run"""
+        general = self.guake.settings.general
+        if general.get_boolean("confirm-paste") and self.is_shell_waiting():
+            # The end of a single line would run it
+            text = text.rstrip("\r\n") or text
+            lines = text.splitlines()
+            if len(lines) > 1:
+                prevention = HidePrevention(self.guake.window)
+                prevention.prevent()
+                accepted, ask_again = PasteDialog(self.guake.window, lines).ask()
+                prevention.allow()
+                self.grab_focus()
+                if not accepted:
+                    return
+                if not ask_again:
+                    general.set_boolean("confirm-paste", False)
+        write(text)
+
+    def get_row_text(self, row):
+        """Text of a row of the terminal, which can also be in the history"""
+        if hasattr(self, "get_text_range_format"):
+            text = self.get_text_range_format(Vte.Format.TEXT, row, 0, row + 1, 0)[0]
+        else:
+            text = self.get_text_range(row, 0, row, self.get_column_count() - 1)[0]
+        return (text or "").rstrip("\n")
+
+    def listen_to_output(self, listener):
+        if self.output_bridge:
+            self.output_bridge.listeners.append(listener)
+        else:
+            self.output_bridge = OutputBridge(self, listener)
+
+    def is_recording(self):
+        return self.recorder is not None and not self.recorder.closed
+
+    def start_recording(self, filename, on_error=None):
+        """Save in a file everything that is written from now on"""
+        self.stop_recording()
+        self.recorder = SessionRecorder(self, filename, on_error)
+        self.listen_to_output(self.recorder.listen)
+
+    def start_automatic_recording(self, on_error=None):
+        """Record in the folder of Guake, whose old files are deleted"""
+        if self.shell_pty is None or self.is_recording() or not SessionRecorder.is_supported():
+            return
+        self.stop_recording()
+        try:
+            self.recorder = SessionRecorder(
+                self,
+                recordings.new_file(),
+                on_error,
+                next_file=recordings.new_file,
+                max_size=recordings.MAX_FILE_SIZE,
+            )
+        except OSError as error:
+            log.error("The terminal can not be recorded: %s", error)
+            if on_error:
+                on_error(error)
+            return
+        self.listen_to_output(self.recorder.listen)
+
+    def stop_recording(self):
+        if self.recorder:
+            self.output_bridge.listeners.remove(self.recorder.listen)
+            self.recorder.stop()
+            self.recorder = None
 
     def copy_on_select(self, event):
         if self.guake.settings.general.get_boolean("copy-on-select") and self.get_has_selection():
@@ -441,7 +541,7 @@ class GuakeTerminal(Vte.Terminal):
         elif info == DropTargets.TEXT:
             text = data.get_text()
             if text:
-                self.feed_child(text)
+                self.paste(text, self.feed_child)
 
     def quick_open(self):
         self.copy_clipboard()
@@ -647,7 +747,9 @@ class GuakeTerminal(Vte.Terminal):
 
         self.shell_pty = self.get_pty()
         if self.guake.settings.general.get_boolean("copy-from-programs"):
-            ClipboardBridge(self, self.copy_text)
+            self.listen_to_output(clipboard_parser.listener(self.copy_text))
+        if self.guake.settings.general.get_boolean("record-terminals"):
+            self.start_automatic_recording()
 
         if libutempter is not None:
             libutempter.utempter_add_record(self.shell_pty.get_fd(), os.uname()[1])
@@ -670,6 +772,7 @@ class GuakeTerminal(Vte.Terminal):
         real_bgcolor = self.custom_bgcolor if self.custom_bgcolor else bg_color
         real_fgcolor = self.custom_fgcolor if self.custom_fgcolor else font_color
         real_palette = self.custom_palette if self.custom_palette else palette_list
+        self.palette_in_use = real_palette
         super().set_colors(real_fgcolor, real_bgcolor, real_palette, *args, **kwargs)
 
     def set_color_foreground_custom(self, fgcolor, *args, **kwargs):

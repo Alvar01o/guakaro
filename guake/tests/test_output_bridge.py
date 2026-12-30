@@ -1,6 +1,5 @@
 # -*- coding: utf-8; -*-
 # pylint: disable=redefined-outer-name
-import base64
 import time
 
 import gi
@@ -12,57 +11,8 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Vte
 
-from guake import clipboard_bridge
-from guake.clipboard_bridge import ClipboardBridge
-from guake.clipboard_bridge import ClipboardParser
-
-
-def sequence(text, target=b"c", end=b"\x07"):
-    return b"\x1b]52;" + target + b";" + base64.b64encode(text.encode()) + end
-
-
-@pytest.mark.parametrize("size", [1, 2, 3, 7, 1000])
-def test_parser_finds_the_texts_in_pieces(size):
-    data = (
-        b"text \x1b[1m"
-        + sequence("one")
-        + b"\x1b]0;title\x07"
-        + sequence("two ñ\n", b"", b"\x1b\\")
-        + b"\x1b]52;c;AAA\x1b[0m"
-        + sequence("three", b"s0")
-        + b"\x1b]5"
-    )
-    parser = ClipboardParser()
-    texts = []
-    for start in range(0, len(data), size):
-        end = start + size
-        texts += parser.feed(data[start:end])
-    assert texts == ["one", "two ñ\n", "three"]
-
-
-@pytest.mark.parametrize(
-    "data",
-    [
-        b"\x1b]52;c;?\x07",
-        b"\x1b]52;c;\x07",
-        b"\x1b]52;c\x07",
-        b"\x1b]52;c;not base64!\x07",
-        b"\x1b]52;c;" + base64.b64encode(b"\xff\xfe") + b"\x07",
-        sequence("selection of X11", b"p"),
-    ],
-)
-def test_parser_ignores_other_requests(data):
-    parser = ClipboardParser()
-    assert not parser.feed(data)
-    assert parser.feed(sequence("next")) == ["next"]
-
-
-def test_parser_has_a_limit(monkeypatch):
-    monkeypatch.setattr(clipboard_bridge, "MAX_LENGTH", 100)
-    parser = ClipboardParser()
-    assert not parser.feed(b"\x1b]52;c;" + b"A" * 200)
-    assert not parser.feed(b"A" * 200 + b"\x07")
-    assert parser.sequence is None
+from guake import clipboard_parser
+from guake.output_bridge import OutputBridge
 
 
 @pytest.fixture
@@ -97,7 +47,7 @@ def text_of(terminal):
 def test_programs_can_copy(terminal):
     texts = []
     shell_pty = terminal.get_pty()
-    ClipboardBridge(terminal, texts.append)
+    OutputBridge(terminal, clipboard_parser.listener(texts.append))
     assert terminal.get_pty() is not shell_pty
 
     terminal.feed_child(b"printf 'be''fore\\033]52;c;aG9sYQ==\\007after\\n'\n")
@@ -109,3 +59,17 @@ def test_programs_can_copy(terminal):
     terminal.feed_child(b"exit 3\n")
     assert wait_for(lambda: terminal.exits)
     assert terminal.exits == [3 << 8]
+
+
+def test_listeners_can_come_when_the_terminal_is_in_use(terminal):
+    terminal.feed_child(b"echo be''fore; sleep 0.3; echo af''ter\n")
+    assert wait_for(lambda: "before" in text_of(terminal))
+    output = []
+    bridge = OutputBridge(terminal, output.append)
+    assert wait_for(lambda: "after" in text_of(terminal))
+    more = []
+    bridge.listeners.append(more.append)
+    terminal.feed_child(b"echo mo''re; exit\n")
+    assert wait_for(lambda: more and more[-1] == b"")
+    assert b"after\r\n" in b"".join(output) and b"after" not in b"".join(more)
+    assert b"more\r\n" in b"".join(more)

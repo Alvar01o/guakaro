@@ -6,12 +6,14 @@ The texts of Guake are used when they are clear, since they are already translat
 
 from gi.repository import Gtk
 
+from guake import recordings
 from guake.appearance import AppearancePage
 from guake.macos import IS_MACOS
 from guake.prefs_layout import Card
 from guake.prefs_layout import Page
 from guake.prefs_layout import plain
 from guake.prefs_layout import replace_page
+from guake.recorder import SessionRecorder
 
 
 class ControlsPage(Page):
@@ -58,6 +60,12 @@ class GeneralPage(ControlsPage):
             "notify-finished-commands",
             _("If it takes over 10 seconds and you are not looking at it"),
         )
+        card.add_setting(
+            _("Ask before pasting several lines"),
+            general,
+            "confirm-paste",
+            _("If a shell could run them"),
+        )
         self.switches(card, "copy_on_select")
         card.add_setting(
             _("Let programs copy to the clipboard"),
@@ -68,10 +76,18 @@ class GeneralPage(ControlsPage):
         self.switches(card, "use_audible_bell")
         card.add_switch(None, self.get("prompt_on_quit"))
         self.row(card, self.label("lbl_prompt_on_close_tab"), "prompt_on_close_tab")
-        self.row(card, self.label("lb_search_engine"), "search_engine_select")
+        self.row(
+            card,
+            _("Search engine for the selected text"),
+            "search_engine_select",
+            description=_("For Search on Web, in the menu of the terminal"),
+        )
         self.get("custom_search").set_width_chars(28)
         self.row(card, self.label("lbl_custom_search"), "custom_search")
         self.add_section(_("Behavior"), card)
+
+        if SessionRecorder.is_supported():
+            self.add_section(_("Recordings"), self.create_recordings())
 
         card = Card()
         self.switches(card, "gtk_use_system_default_theme")
@@ -89,6 +105,25 @@ class GeneralPage(ControlsPage):
         if not IS_MACOS:
             self.switches(card, "workspace-specific-tab-sets")
         self.add_section(_("Advanced"), card)
+
+    def create_recordings(self):
+        card = Card()
+        card.add_setting(
+            _("Record all the terminals"),
+            self.dialog.settings.general,
+            "record-terminals",
+            _("Everything they show, also a password or a key if a command shows it"),
+        )
+        button = Gtk.Button(label=_("Open"))
+        button.connect("clicked", lambda _button: recordings.open_folder())
+        card.add_row(
+            _("Folder of the recordings"),
+            button,
+            description=_("Only you can read them. They are deleted after {} days.").format(
+                recordings.DAYS_KEPT
+            ),
+        )
+        return card
 
 
 class MainWindowPage(ControlsPage):

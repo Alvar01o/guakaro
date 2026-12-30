@@ -3,14 +3,17 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk
 from gi.repository import Gtk
+from guake import notifier
 from guake.about import AboutDialog
+from guake.command_finder import save_command
+from guake.dialogs import RecordDialog
 from guake.dialogs import SaveTerminalDialog
-from guake.globals import ENGINES
 from guake.prefs import PrefsDialog
 from guake.utils import FullscreenManager
 from guake.utils import HidePrevention
-from guake.utils import get_server_time
-from urllib.parse import quote_plus
+from guake.utils import search_on_web
+from pathlib import Path
+from time import strftime
 
 
 class TerminalContextMenuCallbacks:
@@ -38,6 +41,31 @@ class TerminalContextMenuCallbacks:
     def on_save_to_file(self, *args):
         SaveTerminalDialog(self.terminal, self.window).run()
 
+    def on_record(self, *args):
+        name = strftime("%Y-%m-%d %H.%M.log")
+        prevention = HidePrevention(self.window)
+        prevention.prevent()
+        filename = RecordDialog(self.window, name).ask()
+        prevention.allow()
+        if filename:
+            try:
+                self.terminal.start_recording(filename, self.on_record_error)
+            except OSError as error:
+                self.on_record_error(error)
+        self.terminal.grab_focus()
+
+    @staticmethod
+    def on_record_error(error):
+        notifier.showMessage(_("The terminal can not be recorded"), str(error))
+
+    def on_resume_recording(self, *args):
+        self.terminal.start_automatic_recording(self.on_record_error)
+
+    def on_stop_recording(self, *args):
+        name = Path(self.terminal.recorder.filename).name
+        self.terminal.stop_recording()
+        notifier.showMessage(_("Recording saved"), name)
+
     def on_reset_terminal(self, *args):
         self.terminal.reset(True, True)
 
@@ -49,25 +77,7 @@ class TerminalContextMenuCallbacks:
         self.terminal.browse_link_under_cursor()
 
     def on_search_on_web(self, *args):
-        if self.terminal.get_has_selection():
-            self.terminal.copy_clipboard()
-            clipboard = Gtk.Clipboard.get_default(self.window.get_display())
-            query = clipboard.wait_for_text()
-            query = quote_plus(query)
-
-            # nothing selected
-            if not query:
-                return
-
-            selected = self.settings.general.get_int("search-engine")
-            # if custom search is selected, get the engine from the 'custom-search-engine' setting
-            if selected not in ENGINES:
-                engine = self.settings.general.get_string("custom-search-engine")
-            else:
-                engine = ENGINES[selected]
-            # put the query at the end of the url
-            search_url = "https://" + engine + query
-            Gtk.show_uri(self.window.get_screen(), search_url, get_server_time(self.window))
+        search_on_web(self.terminal, self.window, self.settings)
 
     def on_quick_open(self, *args):
         if self.terminal.get_has_selection():
@@ -75,6 +85,16 @@ class TerminalContextMenuCallbacks:
 
     def on_command_selected(self, command):
         self.terminal.execute_command(command)
+
+    def on_find_command(self, *args):
+        self.notebook.guake.find_command(self.terminal)
+
+    def on_save_command(self, command):
+        prevention = HidePrevention(self.window)
+        prevention.prevent()
+        save_command(self.window, self.notebook.guake.saved_commands_file(), command)
+        prevention.allow()
+        self.terminal.grab_focus()
 
     def on_show_preferences(self, *args):
         self.notebook.guake.hide()

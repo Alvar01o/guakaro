@@ -6,6 +6,8 @@ import pytest
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from guake.callbacks import TerminalContextMenuCallbacks
+from guake.globals import CUSTOM_ENGINE
 from guake.macos import IS_MACOS
 from guake.prefs import PrefsDialog
 from guake.tests.test_guake import g  # noqa: F401 pylint: disable=unused-import
@@ -89,3 +91,33 @@ def test_rows_are_disabled_with_their_control(dialog):
     assert not dialog.get_widget("history_size").is_sensitive()
     switches["infinite_history"].set_active(False)
     assert dialog.get_widget("history_size").is_sensitive()
+
+
+@pytest.mark.parametrize("position,engine", [(0, 0), (3, 3), (4, CUSTOM_ENGINE)])
+def test_search_engine(dialog, position, engine):
+    general = dialog.settings.general
+    select = dialog.get_widget("search_engine_select")
+    assert select.get_model().iter_n_children(None) == 5
+    select.set_active(position)
+    assert general.get_int("search-engine") == engine
+    assert dialog.get_widget("custom_search").get_sensitive() is (engine == CUSTOM_ENGINE)
+    select.set_active(1)
+    general.set_int("search-engine", engine)
+    dialog.load_configs()
+    assert select.get_active() == position
+
+
+@pytest.mark.parametrize("from_menu", [True, False])
+def test_search_on_web_with_the_chosen_engine(g, mocker, from_menu):  # noqa: F811
+    opened = mocker.patch("guake.utils.Gtk.show_uri")
+    clipboard = mocker.patch("guake.utils.Gtk.Clipboard.get_default")
+    clipboard.return_value.wait_for_text.return_value = "exit code 1\n"
+    terminal = mocker.Mock()
+    mocker.patch.object(g, "get_notebook").return_value.get_current_terminal.return_value = terminal
+    g.settings.general.set_int("search-engine", 1)
+    if from_menu:
+        TerminalContextMenuCallbacks(terminal, g.window, g.settings, None).on_search_on_web()
+    else:
+        g.search_on_web()
+    assert opened.call_args.args[1] == "https://duckduckgo.com/?q=exit+code+1"
+    g.settings.general.reset("search-engine")

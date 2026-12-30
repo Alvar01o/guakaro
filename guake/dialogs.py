@@ -90,6 +90,80 @@ class ProjectCommandsDialog(Gtk.Dialog):
         return response
 
 
+class PasteDialog(Gtk.Dialog):
+    """Shows a text of several lines before pasting it"""
+
+    MAX_LINES = 200
+
+    def __init__(self, parent, lines):
+        super().__init__(title=_("Paste"), transient_for=parent, modal=True)
+        self.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.add_button(_("Paste"), Gtk.ResponseType.OK)
+        self.set_default_response(Gtk.ResponseType.OK)
+        self.set_default_size(560, -1)
+
+        title = Gtk.Label(xalign=0, wrap=True)
+        question = _("Do you want to paste {} lines?").format(len(lines))
+        title.set_markup(
+            "<b>{}</b>\n{}".format(
+                GLib.markup_escape_text(question),
+                GLib.markup_escape_text(_("The shell could run each one of them as a command.")),
+            )
+        )
+        shown = lines[: self.MAX_LINES] + (["…"] if len(lines) > self.MAX_LINES else [])
+        # A long line would make the window slow, and the control characters can not be shown
+        shown = ["".join(c if c.isprintable() else " " for c in line[:300]) for line in shown]
+        text = Gtk.Label(xalign=0, yalign=0, can_focus=False, margin=12)
+        text.set_text("\n".join(shown))
+        text.get_style_context().add_class("monospace")
+        scrolled = Gtk.ScrolledWindow(max_content_height=260, propagate_natural_height=True)
+        scrolled.set_shadow_type(Gtk.ShadowType.IN)
+        scrolled.add(text)
+        self.never = Gtk.CheckButton(label=_("Do not ask again"))
+        content = self.get_content_area()
+        content.set_spacing(12)
+        content.set_border_width(12)
+        for widget in (title, scrolled, self.never):
+            content.add(widget)
+
+    def ask(self):
+        """Return if it has to be pasted, and if the next time it has to ask"""
+        self.show_all()
+        self.get_widget_for_response(Gtk.ResponseType.OK).grab_focus()
+        response = self.run()
+        never = self.never.get_active()
+        self.destroy()
+        return response == Gtk.ResponseType.OK, not never
+
+
+class RecordDialog(Gtk.FileChooserDialog):
+    """Asks for the file to save a session"""
+
+    def __init__(self, parent, name):
+        super().__init__(
+            title=_("Record to a file"), transient_for=parent, action=Gtk.FileChooserAction.SAVE
+        )
+        self.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.add_button(_("Record"), Gtk.ResponseType.OK)
+        self.set_default_response(Gtk.ResponseType.OK)
+        self.set_do_overwrite_confirmation(True)
+        self.set_current_folder(GLib.get_home_dir())
+        self.set_current_name(name)
+        self.set_extra_widget(
+            Gtk.Label(
+                label=_("It will have everything shown in the terminal from now on, as text."),
+                xalign=0,
+            )
+        )
+        self.get_extra_widget().show()
+
+    def ask(self):
+        response = self.run()
+        filename = self.get_filename()
+        self.destroy()
+        return filename if response == Gtk.ResponseType.OK else None
+
+
 class PromptQuitDialog(Gtk.MessageDialog):
     """Prompts the user whether to quit/close a tab."""
 

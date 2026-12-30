@@ -353,6 +353,36 @@
             <summary>Let the programs copy to the clipboard.</summary>
             <description>Allow the programs of the terminal to replace the clipboard with the OSC 52 sequence. They can never read it.</description>
         </key>
+        <key name="record-terminals" type="b">
+            <default>false</default>
+            <summary>Record all the terminals.</summary>
+            <description>Save what every terminal shows in a private folder, where it is deleted after some days.</description>
+        </key>
+        <key name="confirm-paste" type="b">
+            <default>true</default>
+            <summary>Ask before pasting several lines.</summary>
+            <description>Show the text and ask before pasting several lines in a shell, which could run them.</description>
+        </key>
+        <key name="highlight-words" type="b">
+            <default>false</default>
+            <summary>Highlight words in the terminal.</summary>
+            <description>Draw a color over the chosen words. What the programs write is not changed.</description>
+        </key>
+        <key name="highlight-red" type="s">
+            <default>'error, fatal, failed, failure'</default>
+            <summary>Words highlighted in red.</summary>
+            <description>Words separated by commas. The ones in lower case match any case.</description>
+        </key>
+        <key name="highlight-yellow" type="s">
+            <default>'warning, warn, deprecated'</default>
+            <summary>Words highlighted in yellow.</summary>
+            <description>Words separated by commas. The ones in lower case match any case.</description>
+        </key>
+        <key name="highlight-green" type="s">
+            <default>''</default>
+            <summary>Words highlighted in green.</summary>
+            <description>Words separated by commas. The ones in lower case match any case.</description>
+        </key>
         <key name="notify-finished-commands" type="b">
             <default>true</default>
             <summary>Notify when a long command finishes.</summary>
@@ -464,6 +494,11 @@
             <default>'&lt;Control&gt;&lt;Shift&gt;w'</default>
             <summary>Closes the current tab.</summary>
             <description>Accelerator to active function that closes the current selected tab.</description>
+        </key>
+        <key name="search-commands" type="s">
+            <default>'&lt;Control&gt;&lt;Shift&gt;p'</default>
+            <summary>Find a saved command</summary>
+            <description>Accelerator to find one of the saved commands and run it.</description>
         </key>
         <key name="search-on-web" type="s">
             <default>'&lt;Control&gt;&lt;Shift&gt;l'</default>

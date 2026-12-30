@@ -128,8 +128,9 @@ PCRE2_MULTILINE = 0x00000400
 # Additional engines should be added
 ENGINES = {
     0: "www.google.com/search?safe=off&q=",
-    1: "www.duckduckgo.com/",
+    1: "duckduckgo.com/?q=",
     2: "www.bing.com/search?q=",
     3: "www.yandex.com/search?text=",
-    4: "neeva.com/search?q=",
 }
+# The number 4 was Neeva, which no longer exists
+CUSTOM_ENGINE = 5

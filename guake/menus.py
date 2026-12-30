@@ -4,6 +4,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from guake.customcommands import CustomCommands
+from guake import recordings
+from guake.recorder import SessionRecorder
 
 import logging
 
@@ -104,6 +106,22 @@ def mk_terminal_context_menu(terminal, window, settings, callback_object):
     mi = Gtk.MenuItem(_("Save content..."))
     mi.connect("activate", callback_object.on_save_to_file)
     menu.add(mi)
+    if SessionRecorder.is_supported():
+        if terminal.is_recording():
+            mi = Gtk.MenuItem(_("Stop recording"))
+            mi.connect("activate", callback_object.on_stop_recording)
+        else:
+            if settings.general.get_boolean("record-terminals"):
+                mi = Gtk.MenuItem(_("Resume recording"))
+                mi.connect("activate", callback_object.on_resume_recording)
+                menu.add(mi)
+            mi = Gtk.MenuItem(_("Record to a file..."))
+            mi.connect("activate", callback_object.on_record)
+        menu.add(mi)
+        if recordings.folder().exists():
+            mi = Gtk.MenuItem(_("Open recordings"))
+            mi.connect("activate", lambda _item: recordings.open_folder())
+            menu.add(mi)
     mi = Gtk.MenuItem(_("Reset terminal"))
     mi.connect("activate", callback_object.on_reset_terminal)
     menu.add(mi)
@@ -157,11 +175,20 @@ def mk_terminal_context_menu(terminal, window, settings, callback_object):
     else:
         mi.set_sensitive(False)
     menu.add(mi)
+    menu.add(Gtk.SeparatorMenuItem())
+    mi = Gtk.MenuItem(_("Saved commands..."))
+    mi.connect("activate", callback_object.on_find_command)
+    menu.add(mi)
+    # A command of several lines can not be written in the prompt
+    command = selection.strip() if selection else ""
+    if command and "\n" not in command:
+        mi = Gtk.MenuItem(_("Save as command..."))
+        mi.connect("activate", lambda _item: callback_object.on_save_command(command))
+        menu.add(mi)
     customcommands = CustomCommands(settings, callback_object)
     if customcommands.should_load():
         submen = customcommands.build_menu()
         if submen:
-            menu.add(Gtk.SeparatorMenuItem())
             mi = Gtk.MenuItem(_("Custom Commands"))
             mi.set_submenu(submen)
             menu.add(mi)

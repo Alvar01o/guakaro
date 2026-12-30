@@ -99,10 +99,19 @@ class GSettingHandler:
         settings.general.onChangedValue("compat-delete", self.delete_changed)
         settings.general.onChangedValue("word-chars", self.word_chars_changed)
         settings.general.onChangedValue("custom-command_file", self.custom_command_file_changed)
+        settings.general.onChangedValue("record-terminals", self.record_terminals_toggled)
         settings.general.onChangedValue("max-tab-name-length", self.max_tab_name_length_changed)
         settings.general.onChangedValue("display-tab-names", self.display_tab_names_changed)
         settings.general.onChangedValue("hide-tabs-if-one-tab", self.hide_tabs_if_one_tab_changed)
         settings.general.onChangedValue("display-tab-activity", self.display_tab_activity_changed)
+
+    def record_terminals_toggled(self, settings, key, user_data):
+        """The recordings that the user has started continue"""
+        for terminal in self.guake.notebook_manager.iter_terminals():
+            if settings.get_boolean(key):
+                terminal.start_automatic_recording()
+            elif terminal.is_recording() and terminal.recorder.next_file:
+                terminal.stop_recording()
 
     def custom_command_file_changed(self, settings, key, user_data):
         self.guake.load_custom_commands()

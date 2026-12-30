@@ -54,6 +54,10 @@ log = logging.getLogger(__name__)
 os.environ["GDK_BACKEND"] = "quartz" if IS_MACOS else "x11"
 if "GUAKE_ENABLE_WAYLAND" in os.environ and not IS_MACOS:
     os.environ["GDK_BACKEND"] = "wayland"
+if IS_MACOS:
+    from guake.macos import restoration
+
+    restoration.turn_off()
 
 from guake import projects
 from guake.globals import NAME
@@ -767,6 +771,10 @@ def exec_main():
         from gi.repository import Gtk
 
         Gtk.main()
+
+        from guake.recorder import SessionRecorder
+
+        SessionRecorder.finish_all()
 
 
 if __name__ == "__main__":
