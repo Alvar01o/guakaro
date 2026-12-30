@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guake for Mac: how to get a Quake-style terminal on macOS</title>
+<meta name="description" content="Guake has no version for macOS. Guakaro is a free port of it for the Mac: how to install it, its shortcuts next to those of Guake, and other options.">
+<link rel="canonical" href="https://alvar01o.github.io/guakaro/guake-for-mac.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Guakaro">
+<meta property="og:title" content="Guake for Mac">
+<meta property="og:description" content="How to get a drop-down terminal like Guake on macOS.">
+<meta property="og:image" content="https://alvar01o.github.io/guakaro/social.png">
+<meta property="og:url" content="https://alvar01o.github.io/guakaro/guake-for-mac.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="cat-favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="cat-touch-icon.png">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1c1b22; --muted: #5d5b69; --line: #e2e0e8; --soft: #f5f4f8; --accent: #6a3a8c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16151b; --fg: #f1eff6; --muted: #a9a6b6; --line: #302e39; --soft: #1f1e26; --accent: #c79be6; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.hero { overflow: hidden; color: #fff; background: linear-gradient(135deg, #1a2954, #61387a 50%, #ed7d5c); }
+.hero .window { display: block; width: 82%; max-width: 1200px; margin: 0 auto; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: no-preference) { .hero .window { animation: slide .7s .5s cubic-bezier(.2, .8, .2, 1) backwards; } @keyframes slide { from { transform: translateY(-105%); } } }
+.hero .text { text-align: center; padding: 56px 24px 72px; }
+.logo { border-radius: 25px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 28px rgba(0, 0, 0, .35); margin-bottom: 12px; }
+h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+.hero p { font-size: clamp(18px, 2.4vw, 22px); max-width: 620px; margin: 0 auto 28px; }
+.button { display: inline-block; margin: 0 6px 12px; padding: 11px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2b1d3f; background: #fff; }
+.button.second { color: #fff; background: rgba(0, 0, 0, .28); }
+a:focus-visible { outline: 3px solid #ffb59f; outline-offset: 3px; }
+section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+h2 { font-size: 30px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+h3 { font-size: 18px; margin: 0 0 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px 36px; }
+.grid p { margin: 0; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.two > * { min-width: 0; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } .hero .window { width: 100%; } section { padding: 48px 0; } }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; margin: 0 0 16px; padding: 18px; border-radius: 8px; background: #1e1f29; color: #f8f8f2; font: 14px/1.65 Menlo, Consolas, monospace; }
+code { white-space: nowrap; }
+kbd { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); font: 14px -apple-system, sans-serif; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 9px 0; border-bottom: 1px solid var(--line); }
+td + td { padding-left: 20px; }
+footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
+.article .wrap { max-width: 760px; }
+.article main { padding: 40px 0 56px; }
+.article h1 { font-size: clamp(34px, 6vw, 48px); }
+.article h2 { margin-top: 44px; font-size: 25px; }
+.article .lead { font-size: 20px; }
+.article .scroll { overflow-x: auto; }
+.article th { padding: 9px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.article th + th { padding-left: 20px; }
+.button.main { margin-left: 0; color: #fff; background: #6a3a8c; }
+</style>
+</head>
+<body class="article">
+<main><div class="wrap">
+  <p><a href="./">Guakaro</a></p>
+  <h1>Guake for Mac</h1>
+  <p class="lead">Guake is made for Linux and has no version for macOS. <a href="./">Guakaro</a> is an independent port of it for the Mac: the same drop-down terminal, with Mac shortcuts. It is free and open source.</p>
+  <img src="terminal.png" width="2410" height="944" alt="Guakaro at the top of the screen of a Mac, with three tabs and three panes">
+
+  <h2>Install it</h2>
+  <p>You need <a href="https://brew.sh">Homebrew</a> and a Mac with Apple Silicon and macOS 26. Other versions and Intel Macs have not been tested.</p>
+<pre>brew install alvar01o/tap/guakaro
+guakaro</pre>
+  <p>Press <kbd>F12</kbd> to show or hide the terminal, as in Guake. On most Mac keyboards that is <kbd>fn</kbd> + <kbd>F12</kbd>. The first time, you can choose another shortcut.</p>
+
+  <h2>Shortcuts of Guake and Guakaro</h2>
+  <p>These are the ones they come with. You can change all of them in the preferences.</p>
+  <div class="scroll"><table>
+    <tr><th>Action</th><th>Guake</th><th>Guakaro</th></tr>
+    <tr><td>Show or hide</td><td><kbd>F12</kbd></td><td><kbd>F12</kbd></td></tr>
+    <tr><td>New tab</td><td><kbd>Ctrl Shift T</kbd></td><td><kbd>⌘T</kbd></td></tr>
+    <tr><td>Previous or next tab</td><td><kbd>Ctrl PgUp</kbd> <kbd>Ctrl PgDn</kbd></td><td><kbd>⌘←</kbd> <kbd>⌘→</kbd></td></tr>
+    <tr><td>Split side by side</td><td><kbd>Super Shift ,</kbd></td><td><kbd>⌘D</kbd></td></tr>
+    <tr><td>Split top and bottom</td><td><kbd>Super -</kbd></td><td><kbd>⇧⌘D</kbd></td></tr>
+    <tr><td>Close the pane</td><td><kbd>Super X</kbd></td><td><kbd>⌘W</kbd></td></tr>
+    <tr><td>Copy and paste</td><td><kbd>Ctrl Shift C</kbd> <kbd>Ctrl Shift V</kbd></td><td><kbd>⌘C</kbd> <kbd>⌘V</kbd></td></tr>
+    <tr><td>Search</td><td><kbd>Ctrl Shift F</kbd></td><td><kbd>⌘F</kbd></td></tr>
+    <tr><td>Full screen</td><td><kbd>F11</kbd></td><td><kbd>⌘↩</kbd></td></tr>
+  </table></div>
+
+  <h2>What is different on the Mac</h2>
+  <ul>
+    <li>The global shortcut does not need the Accessibility or Input Monitoring permissions.</li>
+    <li>When the terminal hides, the app you were using gets the focus back.</li>
+    <li>The icon is in the menu bar, and there is none in the Dock.</li>
+    <li>It has 34 more color themes, such as Tokyo Night and Catppuccin.</li>
+    <li>It can open the tabs and commands of a project with <code>guakaro .</code></li>
+    <li>Separate tabs for each workspace are not available.</li>
+  </ul>
+
+  <h2>Other ways to have a drop-down terminal</h2>
+  <p>Some terminals for macOS can also open a window with a shortcut. If you already use one of them, it may be all you need:</p>
+  <ul>
+    <li><b>iTerm2</b> has a <a href="https://iterm2.com/documentation-hotkey.html">dedicated hotkey window</a>. You create it in Settings → Keys.</li>
+    <li><b>Ghostty</b> has a <a href="https://ghostty.org/docs/config/keybind/reference">quick terminal</a>. You add its shortcut to the configuration file.</li>
+  </ul>
+  <p>Guakaro is for those who want the terminal to work this way from the start, or who miss Guake after moving from Linux.</p>
+
+  <h2>Something does not work?</h2>
+  <p>It is an early version. <a href="https://github.com/Alvar01o/guakaro/issues">Tell us on GitHub</a>, and please do not report it to the Guake project.</p>
+  <p><a class="button main" href="https://github.com/Alvar01o/guakaro">View Guakaro on GitHub</a></p>
+</div></main>
+<footer><div class="wrap">Based on <a href="https://github.com/Guake/guake">Guake</a>, the drop-down terminal for GNOME. Guakaro is an independent project, not affiliated with or endorsed by the Guake team. Licensed under the GPL, version 2 or later.</div></footer>
+</body>
+</html>

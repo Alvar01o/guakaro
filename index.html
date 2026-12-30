@@ -51,6 +51,7 @@ a { color: var(--accent); }
 .hero .text { text-align: center; padding: 56px 24px 72px; }
 .logo { border-radius: 25px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 28px rgba(0, 0, 0, .35); margin-bottom: 12px; }
 h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+h1 span { display: block; margin-top: 10px; font-size: .45em; font-weight: 600; letter-spacing: 0; }
 .hero p { font-size: clamp(18px, 2.4vw, 22px); max-width: 620px; margin: 0 auto 28px; }
 .button { display: inline-block; margin: 0 6px 12px; padding: 11px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2b1d3f; background: #fff; }
 .button.second { color: #fff; background: rgba(0, 0, 0, .28); }
@@ -78,8 +79,8 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
   <img class="window" src="terminal.png" width="2410" height="944" alt="Guakaro at the top of the screen, with three tabs and three panes">
   <div class="text">
     <img class="logo" src="icon.png" width="112" height="112" alt="">
-    <h1>Guakaro</h1>
-    <p>A drop-down terminal for macOS, ported from Guake. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
+    <h1>Guakaro <span>Drop-down terminal for Mac</span></h1>
+    <p>A port of Guake to macOS, in the style of the Quake console. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
     <a class="button" href="#install">Install</a>
     <a class="button second" href="https://github.com/Alvar01o/guakaro">View on GitHub</a>
   </div>
@@ -151,7 +152,7 @@ guakaro</pre>
   <section><div class="wrap">
     <h2>Questions</h2>
     <div class="grid">
-      <div><h3>Is there Guake for Mac?</h3><p>Guake is made for Linux and has no version for macOS. Guakaro is an independent port of it, adapted to the Mac.</p></div>
+      <div><h3>Is there Guake for Mac?</h3><p>Guake is made for Linux and has no version for macOS. Guakaro is an independent port of it, adapted to the Mac. <a href="guake-for-mac.html">Guake for Mac</a></p></div>
       <div><h3>What is a drop-down terminal?</h3><p>One that is always open and appears with a shortcut, like the console of the game Quake. You do not have to look for its window.</p></div>
       <div><h3>Is it free?</h3><p>Yes. It is free software, with the GPL license, and its code is on GitHub.</p></div>
     </div>
