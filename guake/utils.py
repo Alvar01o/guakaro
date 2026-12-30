@@ -294,6 +294,13 @@ class RectCalculator:
 
         # get the rectangle just from the destination monitor
         monitor = cls.get_final_window_monitor(settings, window)
+        if monitor is None:
+            # There is no monitor while the displays are asleep. The geometry is set again
+            # every time the window is shown.
+            window_rect = Gdk.Rectangle()
+            window_rect.x, window_rect.y = window.get_position()
+            window_rect.width, window_rect.height = window.get_size()
+            return window_rect
         window_rect = monitor.get_workarea()
         log.debug("Current monitor geometry")
         log.debug("  window_rect.x: %s", window_rect.x)

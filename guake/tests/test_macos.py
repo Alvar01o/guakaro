@@ -231,3 +231,16 @@ def test_environment(monkeypatch, system, expected):
 
 def test_schema_overrides_exist():
     assert Path(settings.OVERRIDES).is_file()
+
+
+def test_no_monitor(mocker):
+    from guake.utils import RectCalculator
+
+    mocker.patch.object(RectCalculator, "get_final_window_monitor", return_value=None)
+    settings_mock = mocker.MagicMock()
+    settings_mock.general.get_int.return_value = 50
+    window = Gtk.Window()
+    window.resize(640, 480)
+    rect = RectCalculator.set_final_window_rect(settings_mock, window)
+    assert rect.width > 0 and rect.height > 0
+    window.destroy()
