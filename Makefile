@@ -61,7 +61,7 @@ macos-build: generate-paths
 	done
 
 macos-run:
-	$(MACOS_PYTHON) -m guake.main $(if $(V),-v)
+	GUAKARO_FOREGROUND=1 $(MACOS_PYTHON) -m guake.main $(if $(V),-v)
 
 macos-app: macos-build
 	./scripts/macos/make-app.sh

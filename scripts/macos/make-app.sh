@@ -47,11 +47,13 @@ exec "$python" -m guake.main "\$@"
 EOF
 chmod +x "$app/Contents/MacOS/guakaro"
 
+icon="$root/scripts/macos/icons/guakaro.png"
 iconset=$(mktemp -d)/guakaro.iconset
 mkdir "$iconset"
-for size in 16 32 128 256; do
-    sips -z $size $size "$root/guake/data/pixmaps/guake.png" \
-        --out "$iconset/icon_${size}x${size}.png" > /dev/null
+for size in 16 32 128 256 512; do
+    double=$((size * 2))
+    sips -z $size $size "$icon" --out "$iconset/icon_${size}x${size}.png" > /dev/null
+    sips -z $double $double "$icon" --out "$iconset/icon_${size}x${size}@2x.png" > /dev/null
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/guakaro.icns"
 rm -rf "$(dirname "$iconset")"

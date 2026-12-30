@@ -21,5 +21,8 @@ that updates from Guake can still be merged.
 | XDG autostart | Launch agent | `login_item.py` |
 | X11 window hints | AppKit | `application.py` |
 
+`launcher.py` starts Guakaro in the background when it is run from a terminal. Use `--verbose` or set
+`GUAKARO_FOREGROUND=1` to keep it in the foreground.
+
 The default settings for macOS are in `guake/macos/guakaro.gschema.override`. Run
 `make macos-build` after changing them.

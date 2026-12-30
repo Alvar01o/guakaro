@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" width="112" alt="A cat whose tail is a terminal prompt">
+
 # Guakaro
 
 **A drop-down terminal for macOS.** Press a key and your terminal slides in over whatever you are
@@ -45,8 +47,11 @@ Reports from other versions of macOS and from Intel Macs are very welcome.
 
 ```sh
 brew install alvar01o/tap/guakaro
-open "$(brew --prefix guakaro)/Guakaro.app"
+guakaro
 ```
+
+`guakaro` starts the app in the background, shows the terminal and gives you the prompt back. After
+that, press <kbd>F12</kbd> or run `guakaro` again to show or hide it.
 
 Guakaro has no Dock icon: look for it in the menu bar. To start it when you log in, turn on **Start
 Guake at login** in the preferences.

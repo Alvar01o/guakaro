@@ -34,6 +34,12 @@ _gdk.gdk_quartz_window_get_nswindow.restype = ctypes.c_void_p
 _gdk.gdk_quartz_window_get_nswindow.argtypes = [ctypes.c_void_p]
 
 
+class Size(ctypes.Structure):
+    """NSSize"""
+
+    _fields_ = [("width", ctypes.c_double), ("height", ctypes.c_double)]
+
+
 def send(receiver, selector, *args, restype=None, argtypes=()):
     """Send an Objective-C message."""
     prototype = ctypes.CFUNCTYPE(restype, ctypes.c_void_p, ctypes.c_void_p, *argtypes)
@@ -100,6 +106,64 @@ def setup_window(window, on_top):
     )
     level = FLOATING_WINDOW_LEVEL if on_top else NORMAL_WINDOW_LEVEL
     send(ns_window, "setLevel:", level, argtypes=(ctypes.c_long,))
+
+
+def items(array):
+    """List the items of a NSArray."""
+    return [
+        send(array, "objectAtIndex:", index, restype=ctypes.c_void_p, argtypes=(ctypes.c_ulong,))
+        for index in range(send(array, "count", restype=ctypes.c_ulong))
+    ]
+
+
+def find_view(views, class_name):
+    """Find the first view of a class among the views and everything inside them."""
+    view_class = _objc.objc_getClass(class_name)
+    pending = [view for view in views if view]
+    while pending:
+        view = pending.pop(0)
+        if send(
+            view,
+            "isKindOfClass:",
+            view_class,
+            restype=ctypes.c_bool,
+            argtypes=(ctypes.c_void_p,),
+        ):
+            return view
+        pending += items(send(view, "subviews", restype=ctypes.c_void_p))
+    return None
+
+
+def setup_status_item(filename, size):
+    """Draw the status icon as a template, which follows the color of the menu bar.
+
+    GTK only knows how to draw it with fixed colors and at the resolution of old displays.
+    """
+    windows = send(shared_application(), "windows", restype=ctypes.c_void_p)
+    views = [send(window, "contentView", restype=ctypes.c_void_p) for window in items(windows)]
+    button = find_view(views, b"NSStatusBarButton")
+    path = send(
+        _objc.objc_getClass(b"NSString"),
+        "stringWithUTF8String:",
+        filename.encode(),
+        restype=ctypes.c_void_p,
+        argtypes=(ctypes.c_char_p,),
+    )
+    image = send(
+        send(_objc.objc_getClass(b"NSImage"), "alloc", restype=ctypes.c_void_p),
+        "initWithContentsOfFile:",
+        path,
+        restype=ctypes.c_void_p,
+        argtypes=(ctypes.c_void_p,),
+    )
+    if not button or not image:
+        log.warning("The status icon keeps the image set by GTK")
+        return False
+    send(image, "setSize:", Size(size, size), argtypes=(Size,))
+    send(image, "setTemplate:", True, argtypes=(ctypes.c_bool,))
+    send(button, "setImage:", image, argtypes=(ctypes.c_void_p,))
+    send(image, "release")
+    return True
 
 
 def give_focus_back():

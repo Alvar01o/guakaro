@@ -175,6 +175,8 @@ class Guake(SimpleGladeApp):
         except (ValueError, ImportError):
             self.tray_icon = Gtk.StatusIcon()
             self.tray_icon.set_from_file(img)
+            if IS_MACOS:
+                self.setup_macos_status_item()
             self.tray_icon.set_tooltip_text(_("Guake Terminal"))
             self.tray_icon.connect("popup-menu", self.show_menu)
             self.tray_icon.connect("activate", self.show_hide)
@@ -590,6 +592,9 @@ class Guake(SimpleGladeApp):
         window_state = event.new_window_state
         self.fullscreen_manager.set_window_state(window_state)
         log.debug("Received window state event: %s", window_state)
+
+    def setup_macos_status_item(self):
+        macos_application.setup_status_item(pixmapfile("guakaro-menubar.png"), 18)
 
     def show_hide(self, *args):
         """Toggles the main window visibility"""

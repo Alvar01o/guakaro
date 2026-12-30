@@ -112,6 +112,9 @@ class GSettingHandler:
             self.guake.tray_icon.set_status(settings.get_boolean(key))
         else:
             self.guake.tray_icon.set_visible(settings.get_boolean(key))
+            if IS_MACOS and settings.get_boolean(key):
+                # GTK creates the icon again
+                self.guake.setup_macos_status_item()
 
     def ontop_toggled(self, settings, key, user_data):
         """If the gconf var window_ontop be changed, this method will

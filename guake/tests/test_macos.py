@@ -21,9 +21,12 @@ from gi.repository import GLib
 from gi.repository import Gio
 from gi.repository import Gtk
 
+from guake.common import pixmapfile
+from guake.macos import application
 from guake.macos import dbus
 from guake.macos import environment
 from guake.macos import hotkeys
+from guake.macos import launcher
 from guake.macos import login_item
 from guake.macos import notifications
 from guake.macos import process
@@ -266,3 +269,42 @@ def test_no_monitor(mocker):
     rect = RectCalculator.set_final_window_rect(settings_mock, window)
     assert rect.width > 0 and rect.height > 0
     window.destroy()
+
+
+# Starting from a shell
+
+
+@pytest.mark.parametrize(
+    "terminal,verbose,foreground,expected",
+    [
+        (True, False, False, True),
+        (False, False, False, False),
+        (True, True, False, False),
+        (True, False, True, False),
+    ],
+)
+def test_should_detach(monkeypatch, terminal, verbose, foreground, expected):
+    monkeypatch.setattr(sys, "stdout", type("Output", (), {"isatty": lambda self: terminal})())
+    monkeypatch.delenv("GUAKARO_FOREGROUND", raising=False)
+    if foreground:
+        monkeypatch.setenv("GUAKARO_FOREGROUND", "1")
+    assert launcher.should_detach(verbose) is expected
+
+
+def test_start_detached_reports_a_failed_start(monkeypatch, tmp_path):
+    monkeypatch.setenv("GUAKARO_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setattr(sys, "executable", "/usr/bin/false")
+    assert launcher.start_detached() is None
+
+
+# Status icon
+
+
+def test_status_item_follows_the_menu_bar():
+    icon = Gtk.StatusIcon()
+    icon.set_from_file(pixmapfile("guake-tray.png"))
+    try:
+        assert application.setup_status_item(pixmapfile("guakaro-menubar.png"), 18)
+        assert not application.setup_status_item("/does/not/exist.png", 18)
+    finally:
+        icon.set_visible(False)

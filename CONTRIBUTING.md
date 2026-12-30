@@ -39,6 +39,7 @@ Quit any other running instance first: a second one only shows or hides the firs
 | `make macos-build` | After changing the default settings, the translations or `paths.py.in` |
 | `make macos-test` | Before sending a change. It opens windows briefly and uses temporary settings |
 | `make macos-app` | To create `build/Guakaro.app`, which runs the code in this folder |
+| `scripts/macos/make-icons.sh` | After changing the logo in `scripts/macos/icons` |
 
 ## Where things go
 
