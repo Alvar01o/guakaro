@@ -61,5 +61,15 @@ def compile_schemas(schema_dir):
         )
 
 
+def compile_outdated_schemas(schema_dir):
+    """Compile the schemas unless they are up to date, as they are when installed by Homebrew."""
+    compiled = Path(schema_dir) / "gschemas.compiled"
+    sources = [OVERRIDES, *Path(schema_dir).glob("*.gschema.xml")]
+    if not compiled.exists() or any(
+        source.stat().st_mtime > compiled.stat().st_mtime for source in sources
+    ):
+        compile_schemas(schema_dir)
+
+
 if __name__ == "__main__":
     compile_schemas(Path(__file__).parents[1] / "data")

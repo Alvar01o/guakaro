@@ -1,86 +1,55 @@
-# .github/workflows/ci.yml
-
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-
+  style:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11"]
-
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - run: pipx run black==24.10.0 --check guake
+      - run: pipx run flake8==7.1.1 guake
 
-      - name: Get tag
-        id: tag
-        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          fetch-depth: 0 # The version comes from the tags
+      - run: make macos-dev
+      - run: make macos-test
+      - run: make macos-app
+      - run: .venv/bin/guake --version
 
-      - name: Checkout the current branch
-        run: |
-          echo "BRANCH=$(echo $GITHUB_REF | cut -d'/' -f 3)" >> $GITHUB_ENV
-          git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
-          git fetch --unshallow --tags
-          git tag
-          if [[ $(git rev-parse --abbrev-ref HEAD) == "master" ]]; then
-              echo "reattaching HEAD on master"
-              git symbolic-ref --short HEAD || git checkout -b ${GITHUB_ENV}-test $GITHUB_ENV
-          fi
-
-          sudo apt update -q
-          yes | sudo ./scripts/bootstrap-dev-debian.sh
-          ./scripts/bootstrap-dev-pip.sh system
-
-          export DISPLAY=:99.0
-
-      - name: Test with pytest
-        run: |
-          set -e
-          mkdir test-rtd
-          virtualenv test-rtd
-          . ./test-rtd/bin/activate
-          pip install -r requirements-dev.txt
-
-          # for dev
-          make dev-actions
-          pipenv run pip install pycairo "pygobject<3.52" platformdirs importlib_metadata
-          # check
-          make check
-          make build
-          make test-actions
-          # prepare for deployment
-          make generate-paths
-          rm -rf test-rtd
-
-      - name: Store dists (Python 3.9)
-        if: ${{ matrix.python-version == 3.9 }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist
-
-  release-test:
+  linux:
+    # Guakaro is for macOS, but the Linux code must keep working to merge updates from Guake
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
-    needs:
-      - build
+    timeout-minutes: 20
     steps:
-      - name: Retrieve dists
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
         with:
-          path: ./
-      - name: Publish distribution 📦 to Test PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          verify-metadata: false
-          verbose: true
-          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          repository-url: https://test.pypi.org/legacy/
+          fetch-depth: 0
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends \
+            dbus-x11 dconf-cli dconf-gsettings-backend gettext gir1.2-gtk-3.0 gir1.2-keybinder-3.0 \
+            gir1.2-notify-0.7 gir1.2-vte-2.91 gir1.2-wnck-3.0 gsettings-desktop-schemas \
+            libglib2.0-bin libutempter0 python3-cairo python3-dbus python3-gi python3-gi-cairo \
+            python3-venv python3-yaml xvfb
+          /usr/bin/python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet colorlog pytest pytest-mock pyfakefs
+          make generate-paths compile-glib-schemas-dev
+          .venv/bin/pip install --quiet --editable .
+      - run: xvfb-run -a dbus-run-session -- .venv/bin/python -m pytest guake

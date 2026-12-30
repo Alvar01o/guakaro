@@ -1,16 +1,23 @@
 #!/bin/sh
-# Build a development Guakaro.app which runs this working copy.
+# Build a Guakaro.app which runs an installed copy of Guakaro. It is not self-contained.
 #
-# It is not self-contained: it needs the virtual environment created by "make macos-dev".
+# By default it runs this working copy, with the virtual environment created by "make macos-dev".
+# The Homebrew formula sets these variables to run the installed one instead:
+#
+#   GUAKARO_PYTHON   Python interpreter which can import guake
+#   GUAKARO_APP      Path of the resulting app
+#   GUAKARO_VERSION  Version of the app
+#   GUAKARO_BIN_DIR  Directory with the Homebrew commands
 #
 # LSArchitecturePriority is required because the executable is a script, which macOS would
 # otherwise try to run with Rosetta.
 set -eu
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-python="$root/.venv/bin/python"
-app="$root/build/Guakaro.app"
-version=$("$python" -c 'from guake import guake_version; print(guake_version())')
+python=${GUAKARO_PYTHON:-"$root/.venv/bin/python"}
+app=${GUAKARO_APP:-"$root/build/Guakaro.app"}
+version=${GUAKARO_VERSION:-$("$python" -c 'from guake import guake_version; print(guake_version())')}
+bin_dir=${GUAKARO_BIN_DIR:-"$(brew --prefix)/bin"}
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -35,7 +42,7 @@ EOF
 
 cat > "$app/Contents/MacOS/guakaro" <<EOF
 #!/bin/sh
-export PATH="$(brew --prefix)/bin:\$PATH"
+export PATH="$bin_dir:\$PATH"
 exec "$python" -m guake.main "\$@"
 EOF
 chmod +x "$app/Contents/MacOS/guakaro"
