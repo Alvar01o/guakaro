@@ -20,13 +20,18 @@ Boston, MA 02110-1301 USA
 
 import logging
 
-import dbus
-import dbus.glib
-import dbus.service
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos import dbus
+else:
+    import dbus
+    import dbus.glib
+    import dbus.service
+
+    dbus.glib.threads_init()
 
 log = logging.getLogger(__name__)
-
-dbus.glib.threads_init()
 
 DBUS_PATH = "/org/guake3/RemoteControl"
 DBUS_NAME = "org.guake3.RemoteControl"

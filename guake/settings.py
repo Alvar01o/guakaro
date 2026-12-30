@@ -26,6 +26,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gio
 
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos.settings import settings_backend
+
 log = logging.getLogger(__name__)
 
 
@@ -33,16 +38,17 @@ class Settings:
     def __init__(self, schema_source):
         Settings.compat()
         Settings.enhanceSetting()
+        backend = settings_backend() if IS_MACOS else None
 
         self.guake = Gio.Settings.new_full(
-            Gio.SettingsSchemaSource.lookup(schema_source, "guake", False), None, None
+            Gio.SettingsSchemaSource.lookup(schema_source, "guake", False), backend, None
         )
         self.guake.initEnhancements()
         self.guake.connect("changed", self.guake.triggerOnChangedValue)
 
         self.general = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.general", False),
-            None,
+            backend,
             None,
         )
         self.general.initEnhancements()
@@ -50,7 +56,7 @@ class Settings:
 
         self.keybindings = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.keybindings", False),
-            None,
+            backend,
             None,
         )
         self.keybindings.initEnhancements()
@@ -58,7 +64,7 @@ class Settings:
 
         self.keybindingsGlobal = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.keybindings.global", False),
-            None,
+            backend,
             None,
         )
         self.keybindingsGlobal.initEnhancements()
@@ -66,7 +72,7 @@ class Settings:
 
         self.keybindingsLocal = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.keybindings.local", False),
-            None,
+            backend,
             None,
         )
         self.keybindingsLocal.initEnhancements()
@@ -74,7 +80,7 @@ class Settings:
 
         self.styleBackground = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.style.background", False),
-            None,
+            backend,
             None,
         )
         self.styleBackground.initEnhancements()
@@ -82,7 +88,7 @@ class Settings:
 
         self.styleFont = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.style.font", False),
-            None,
+            backend,
             None,
         )
         self.styleFont.initEnhancements()
@@ -90,7 +96,7 @@ class Settings:
 
         self.style = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.style", False),
-            None,
+            backend,
             None,
         )
         self.style.initEnhancements()
@@ -98,7 +104,7 @@ class Settings:
 
         self.hooks = Gio.Settings.new_full(
             Gio.SettingsSchemaSource.lookup(schema_source, "guake.hooks", False),
-            None,
+            backend,
             None,
         )
         self.hooks.initEnhancements()
@@ -123,6 +129,8 @@ class Settings:
         gi.repository.Gio.Settings.triggerOnChangedValue = triggerOnChangedValue
 
     def compat():
+        if IS_MACOS:
+            return
         try:
             if len(subprocess.check_output(["dconf", "dump", "/org/guake/"])) == 0:
                 prefs = subprocess.check_output(["dconf", "dump", "/apps/guake/"])

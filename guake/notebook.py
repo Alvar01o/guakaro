@@ -39,11 +39,9 @@ import os
 import time
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("Wnck", "3.0")
 from gi.repository import GObject
 from gi.repository import Gdk
 from gi.repository import Gtk
-from gi.repository import Wnck
 from guake.terminal import GuakeTerminal
 
 import logging
@@ -608,6 +606,9 @@ class NotebookManager(GObject.Object):
             #       is X11 or not, if not, it will not able to enable workspace-specific-tab-sets
             #
             # TODO: Is there anyway to support this in non-X11 display backend?
+            gi.require_version("Wnck", "3.0")
+            from gi.repository import Wnck  # pylint: disable=import-outside-toplevel
+
             self.screen = Wnck.Screen.get_default()
             self.screen.connect("active-workspace-changed", self.__workspace_changed_cb)
 

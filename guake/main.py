@@ -33,7 +33,12 @@ import subprocess
 import sys
 import uuid
 
-from locale import gettext
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos.i18n import gettext
+else:
+    from locale import gettext
 
 builtins.__dict__["_"] = gettext
 
@@ -45,8 +50,8 @@ log = logging.getLogger(__name__)
 # This could fix weird problems under Wayland.
 # But if user set the environment variable GUAKE_ENABLE_WAYLAND, then force
 # use Wayland backend.
-os.environ["GDK_BACKEND"] = "x11"
-if "GUAKE_ENABLE_WAYLAND" in os.environ:
+os.environ["GDK_BACKEND"] = "quartz" if IS_MACOS else "x11"
+if "GUAKE_ENABLE_WAYLAND" in os.environ and not IS_MACOS:
     os.environ["GDK_BACKEND"] = "wayland"
 
 from guake.globals import NAME
@@ -76,6 +81,10 @@ def main():
     # Force to xterm-256 colors for compatibility with some old command line programs
     os.environ["TERM"] = "xterm-256color"
     os.environ["TERM_PROGRAM"] = "guake"
+    if IS_MACOS:
+        from guake.macos.environment import setup_environment
+
+        setup_environment()
 
     # do not use version keywords here, pbr might be slow to find the version of Guake module
     parser = ArgumentParser()
@@ -421,7 +430,8 @@ def main():
         missing_deps = True
 
     try:
-        gi.require_version("Keybinder", "3.0")
+        if not IS_MACOS:
+            gi.require_version("Keybinder", "3.0")
     except ValueError:
         print("[ERROR] missing mandatory dependency: Keybinder 3")
         missing_deps = True
@@ -431,6 +441,9 @@ def main():
             "[ERROR] missing at least one system dependencies. "
             "You need to install additional packages for Guake to run"
         )
+        if IS_MACOS:
+            print("[ERROR] Run: brew install gtk+3 vte3 pygobject3 adwaita-icon-theme")
+            sys.exit(1)
         print(
             "[ERROR] On Debian/Ubuntu you need to install the following libraries:\n"
             "    sudo apt-get install -y --no-install-recommends \\\n"
@@ -473,7 +486,10 @@ def main():
         print_support()
         sys.exit(0)
 
-    import dbus
+    if IS_MACOS:
+        from guake.macos import dbus
+    else:
+        import dbus
 
     from guake.dbusiface import DBUS_NAME
     from guake.dbusiface import DBUS_PATH

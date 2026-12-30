@@ -32,6 +32,8 @@ __all__ = [
     "NAME",
 ]
 
+from guake.macos import IS_MACOS
+
 log = logging.getLogger(__name__)
 
 
@@ -50,7 +52,10 @@ def bindtextdomain(app_name, locale_dir=None):
     """
 
     # pylint: disable=import-outside-toplevel
-    import locale
+    if IS_MACOS:
+        from guake.macos import i18n as locale
+    else:
+        import locale
 
     # pylint: enable=import-outside-toplevel
 

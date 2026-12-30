@@ -2,8 +2,9 @@
 Guakaro
 =======
 
-Guakaro is a work-in-progress macOS port of `Guake <https://github.com/Guake/guake>`_, the
-drop-down terminal for GNOME. **It does not run on macOS yet.**
+Guakaro is a macOS port of `Guake <https://github.com/Guake/guake>`_, the drop-down terminal for
+GNOME. **It is an early version which runs from the source code**: see `docs/macos.md
+<docs/macos.md>`_ to install and use it.
 
 It is an independent project derived from Guake's source code, not affiliated with or endorsed by
 the Guake team. Full credit for the original work goes to the Guake authors, whose commit history is

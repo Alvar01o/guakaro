@@ -1,5 +1,11 @@
 def toggle_guake_by_dbus():
-    import dbus  # pylint: disable=import-outside-toplevel
+    # pylint: disable=import-outside-toplevel
+    from guake.macos import IS_MACOS
+
+    if IS_MACOS:
+        from guake.macos import dbus
+    else:
+        import dbus
 
     try:
         bus = dbus.SessionBus()

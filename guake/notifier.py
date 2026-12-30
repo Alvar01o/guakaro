@@ -20,16 +20,25 @@ Boston, MA 02110-1301 USA
 
 import gi
 
-gi.require_version("Notify", "0.7")
 from gi.repository import GLib
-from gi.repository import Notify
 
-Notify.init("Guake")
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos.notifications import show_message
+else:
+    gi.require_version("Notify", "0.7")
+    from gi.repository import Notify
+
+    Notify.init("Guake")
 
 __all__ = ["showMessage"]
 
 
 def showMessage(brief, body=None, icon=None):
+    if IS_MACOS:
+        show_message(brief, body)
+        return
     try:
         notification = Notify.Notification.new(brief, body, icon)
         notification.show()

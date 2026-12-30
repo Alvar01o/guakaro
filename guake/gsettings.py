@@ -26,9 +26,18 @@ gi.require_version("Vte", "2.91")  # vte-0.38
 from gi.repository import Gio
 from gi.repository import Pango
 from gi.repository import Vte
+from guake.macos import DEFAULT_FONT
+from guake.macos import IS_MACOS
 from guake.utils import RectCalculator
 
 log = logging.getLogger(__name__)
+
+
+def get_system_monospace_font():
+    if IS_MACOS:
+        return DEFAULT_FONT
+    gio_settings = Gio.Settings(schema="org.gnome.desktop.interface")
+    return gio_settings.get_string("monospace-font-name")
 
 
 class GSettingHandler:
@@ -289,8 +298,7 @@ class GSettingHandler:
         """
         font_name = None
         if settings.get_boolean(key):
-            gio_settings = Gio.Settings(schema="org.gnome.desktop.interface")
-            font_name = gio_settings.get_string("monospace-font-name")
+            font_name = get_system_monospace_font()
         else:
             font_name = self.settings.styleFont.get_string("style")
         if not font_name:
@@ -390,8 +398,7 @@ class GSettingHandler:
             terminals = self.guake.notebook_manager.iter_terminals()
 
         if self.settings.general.get_boolean("use-default-font"):
-            gio_settings = Gio.Settings(schema="org.gnome.desktop.interface")
-            font_name = gio_settings.get_string("monospace-font-name")
+            font_name = get_system_monospace_font()
         else:
             font_name = settings.get_string(key)
 

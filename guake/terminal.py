@@ -50,6 +50,10 @@ from guake.common import clamp
 from guake.globals import QUICK_OPEN_MATCHERS
 from guake.globals import TERMINAL_MATCH_EXPRS
 from guake.globals import TERMINAL_MATCH_TAGS
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos.process import get_process_cwd
 
 log = logging.getLogger(__name__)
 
@@ -60,7 +64,8 @@ try:
     from atexit import register as at_exit_call
     from ctypes import cdll
 
-    libutempter = cdll.LoadLibrary("libutempter.so.0")
+    # It is a Linux only library
+    libutempter = None if IS_MACOS else cdll.LoadLibrary("libutempter.so.0")
     if libutempter is not None:
         # We absolutely need to remove the old tty from the utmp !!!
         at_exit_call(libutempter.utempter_remove_added_record)
@@ -77,6 +82,10 @@ except Exception as e:
     sys.stderr.write(
         "[WARN] ===================================================================²\n"
     )
+
+
+# GDK reports the Command key as MOD2 on macOS, where Control+click is the secondary click
+LINK_MODIFIER = Gdk.ModifierType.MOD2_MASK if IS_MACOS else Gdk.ModifierType.CONTROL_MASK
 
 
 def halt(loc):
@@ -265,10 +274,13 @@ class GuakeTerminal(Vte.Terminal):
         directory = os.path.expanduser("~")
         if self.pid is not None:
             try:
-                cwd = os.readlink(f"/proc/{self.pid}/cwd")
+                if IS_MACOS:
+                    cwd = get_process_cwd(self.pid)
+                else:
+                    cwd = os.readlink(f"/proc/{self.pid}/cwd")
             except Exception:
                 return directory
-            if os.path.exists(cwd):
+            if cwd and os.path.exists(cwd):
                 directory = cwd
         return directory
 
@@ -363,7 +375,7 @@ class GuakeTerminal(Vte.Terminal):
 
         self.found_link = None
 
-        if event.button == 1 and (event.get_state() & Gdk.ModifierType.CONTROL_MASK):
+        if event.button == 1 and (event.get_state() & LINK_MODIFIER):
             if (Vte.MAJOR_VERSION, Vte.MINOR_VERSION) > (0, 50):
                 s = self.hyperlink_check_event(event)
             else:
@@ -501,7 +513,7 @@ class GuakeTerminal(Vte.Terminal):
             return
         url = url if url is not None else self.found_link
         log.debug("Opening link: %s", url)
-        cmd = ["xdg-open", url]
+        cmd = ["open" if IS_MACOS else "xdg-open", url]
         with subprocess.Popen(cmd, shell=False):
             pass
 

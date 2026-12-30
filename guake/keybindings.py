@@ -29,6 +29,7 @@ from gi.repository import Gtk
 
 from guake import notifier
 from guake.common import pixmapfile
+from guake.macos import IS_MACOS
 from guake.split_utils import FocusMover
 from guake.split_utils import SplitMover
 
@@ -235,6 +236,9 @@ class Keybindings:
         keystroke to pass through."""
         key = event.keyval
         mod = event.state
+        if IS_MACOS:
+            # Without this the Command key is not reported as <Meta>
+            mod = self.keymap.add_virtual_modifiers(mod)
 
         # Set keyval to the first available English keyboard value if character is non-latin
         # and a english keyval is found

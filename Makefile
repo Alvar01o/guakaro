@@ -43,6 +43,32 @@ reset:
 
 all: clean dev style checks dists test docs
 
+# macOS. The GTK libraries come from Homebrew, see docs/macos.md
+MACOS_PYTHON:=.venv/bin/python
+
+macos-dev:
+	brew install gtk+3 vte3 pygobject3 adwaita-icon-theme gettext
+	test -d .venv || "$$(brew --prefix)/bin/python3" -m venv --system-site-packages .venv
+	$(MACOS_PYTHON) -m pip install --quiet pyyaml colorlog pytest pytest-mock pyfakefs black flake8
+	$(MAKE) macos-build
+
+macos-build: generate-paths
+	$(MACOS_PYTHON) -m pip install --quiet --editable .
+	$(MACOS_PYTHON) -m guake.macos.settings
+	@for f in po/*.po; do \
+		d="guake/po/$$(basename "$$f" .po)/LC_MESSAGES"; \
+		mkdir -p "$$d" && msgfmt "$$f" -o "$$d/guake.mo" || exit 1; \
+	done
+
+macos-run:
+	$(MACOS_PYTHON) -m guake.main $(if $(V),-v)
+
+macos-app: macos-build
+	./scripts/macos/make-app.sh
+
+macos-test:
+	$(MACOS_PYTHON) -m pytest guake
+
 dev: clean-ln-venv ensure-pip pipenv-install-dev requirements ln-venv setup-githook \
 	 prepare-install install-dev-locale
 dev-actions: ensure-pip-system pipenv-install-dev prepare-install
@@ -386,16 +412,15 @@ generate-desktop:
 
 generate-paths:
 	@echo "Generating path.py..."
-	@cp -f guake/paths.py.in guake/paths.py
-	@# Generic
-	@sed -i -e 's|{{ LOGIN_DESTOP_PATH }}|""|g' guake/paths.py
-	@sed -i -e 's|{{ AUTOSTART_FOLDER }}|""|g' guake/paths.py
-	@# Dev environment:
-	@sed -i -e 's|{{ LOCALE_DIR }}|get_default_locale_dir()|g' guake/paths.py
-	@sed -i -e 's|{{ IMAGE_DIR }}|get_default_image_dir()|g' guake/paths.py
-	@sed -i -e 's|{{ GUAKE_THEME_DIR }}|get_default_theme_dir()|g' guake/paths.py
-	@sed -i -e 's|{{ GLADE_DIR }}|get_default_glade_dir()|g' guake/paths.py
-	@sed -i -e 's|{{ SCHEMA_DIR }}|get_default_schema_dir()|g' guake/paths.py
+	@# Not edited in place because "sed -i" is not portable
+	@sed -e 's|{{ LOGIN_DESTOP_PATH }}|""|g' \
+		-e 's|{{ AUTOSTART_FOLDER }}|""|g' \
+		-e 's|{{ LOCALE_DIR }}|get_default_locale_dir()|g' \
+		-e 's|{{ IMAGE_DIR }}|get_default_image_dir()|g' \
+		-e 's|{{ GUAKE_THEME_DIR }}|get_default_theme_dir()|g' \
+		-e 's|{{ GLADE_DIR }}|get_default_glade_dir()|g' \
+		-e 's|{{ SCHEMA_DIR }}|get_default_schema_dir()|g' \
+		guake/paths.py.in > guake/paths.py
 
 reno:
 	PIPENV_IGNORE_VIRTUALENVS=1 pipenv run reno new $(SLUG) --edit

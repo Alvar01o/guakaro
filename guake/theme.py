@@ -12,7 +12,11 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 from textwrap import dedent
 
+from guake.macos import IS_MACOS
 from guake.paths import GUAKE_THEME_DIR
+
+if IS_MACOS:
+    from guake.macos.application import is_dark_mode
 
 log = logging.getLogger(__name__)
 
@@ -55,7 +59,9 @@ def select_gtk_theme(settings):
     if settings.general.get_boolean("gtk-use-system-default-theme"):
         log.debug("Using system default theme")
         gtk_settings.reset_property("gtk-theme-name")
-        gtk_settings.set_property("gtk-application-prefer-dark-theme", False)
+        dark_mode = IS_MACOS and is_dark_mode()
+        if gtk_settings.get_property("gtk-application-prefer-dark-theme") != dark_mode:
+            gtk_settings.set_property("gtk-application-prefer-dark-theme", dark_mode)
         return
 
     gtk_theme_name = settings.general.get_string("gtk-theme-name")

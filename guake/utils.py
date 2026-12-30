@@ -41,6 +41,12 @@ from guake.globals import ALIGN_CENTER
 from guake.globals import ALIGN_LEFT
 from guake.globals import ALIGN_RIGHT
 from guake.globals import ALIGN_TOP
+from guake.macos import IS_MACOS
+
+if IS_MACOS:
+    from guake.macos import process
+    from guake.macos import settings as macos_settings
+    from guake.macos.hotkeys import current_time_ms
 
 try:
     from gi.repository import GdkX11
@@ -57,6 +63,8 @@ def gdk_is_x11_display(instance):
 
 
 def get_server_time(widget):
+    if IS_MACOS:
+        return current_time_ms()
     try:
         return GdkX11.x11_get_server_time(widget.get_window())
     except (TypeError, AttributeError):
@@ -97,6 +105,9 @@ def save_tabs_when_changed(func):
 
 
 def save_preferences(filename):
+    if IS_MACOS:
+        macos_settings.save_preferences(filename)
+        return
     # XXX: Hardcode?
     prefs = subprocess.check_output(["dconf", "dump", "/org/guake/"])
     with open(filename, "wb") as f:
@@ -104,6 +115,9 @@ def save_preferences(filename):
 
 
 def restore_preferences(filename):
+    if IS_MACOS:
+        macos_settings.restore_preferences(filename)
+        return
     # XXX: Hardcode?
     with open(filename, "rb") as f:
         prefs = f.read()
@@ -201,6 +215,10 @@ class FullscreenManager:
 
     def set_window_state(self, window_state):
         self.window_state = window_state
+        if IS_MACOS:
+            # The window fills the screen without entering the native full screen mode, which
+            # would move it to its own space
+            return
         setattr(
             self.window,
             self.FULLSCREEN_ATTR,
@@ -214,12 +232,16 @@ class FullscreenManager:
                 self.unfullscreen()
 
     def fullscreen(self):
-        self.window.fullscreen()
+        if not IS_MACOS:
+            self.window.fullscreen()
         setattr(self.window, self.FULLSCREEN_ATTR, True)
+        if IS_MACOS:
+            RectCalculator.set_final_window_rect(self.settings, self.window)
         self.toggle_fullscreen_hide_tabbar()
 
     def unfullscreen(self):
-        self.window.unfullscreen()
+        if not IS_MACOS:
+            self.window.unfullscreen()
         setattr(self.window, self.FULLSCREEN_ATTR, False)
         self.toggle_fullscreen_hide_tabbar()
 
@@ -279,6 +301,11 @@ class RectCalculator:
         log.debug("  window_rect.height: %s", window_rect.height)
         log.debug("  window_rect.width: %s", window_rect.width)
 
+        if IS_MACOS and FullscreenManager(settings, window).is_fullscreen():
+            window.resize(window_rect.width, window_rect.height)
+            window.move(window_rect.x, window_rect.y)
+            return window_rect
+
         total_height = window_rect.height
         total_width = window_rect.width
 
@@ -305,7 +332,7 @@ class RectCalculator:
         elif valignment == ALIGN_BOTTOM:
             window_rect.y += total_height - window_rect.height - vdisplacement
 
-        if width_percents == 100 and height_percents == 100:
+        if width_percents == 100 and height_percents == 100 and not IS_MACOS:
             log.debug("MAXIMIZING MAIN WINDOW")
             window.move(window_rect.x, window_rect.y)
             window.maximize()
@@ -528,6 +555,9 @@ class BackgroundImageManager:
 
 
 def get_process_name(pid):
+    if IS_MACOS:
+        return process.get_process_name(pid)
+
     stat_file = f"/proc/{pid}/stat"
     try:
         with open(stat_file, "r", encoding="utf-8") as fp:

@@ -49,6 +49,8 @@ from guake.globals import ENGINES
 from guake.globals import MAX_TRANSPARENCY
 from guake.globals import NAME
 from guake.globals import QUICK_OPEN_MATCHERS
+from guake.macos import IS_MACOS
+from guake.macos import login_item
 from guake.palettes import PALETTES
 from guake.paths import AUTOSTART_FOLDER
 from guake.paths import LOCALE_DIR
@@ -217,6 +219,9 @@ def html_escape(text):
 
 
 def refresh_user_start(settings):
+    if IS_MACOS:
+        login_item.refresh(settings.general.get_boolean("start-at-login"))
+        return
     if not AUTOSTART_FOLDER or not LOGIN_DESTOP_PATH:
         return
     if settings.general.get_boolean("start-at-login"):
@@ -1545,7 +1550,11 @@ def setup_standalone_signals(instance):
 
 if __name__ == "__main__":
     import builtins
-    from locale import gettext
+
+    if IS_MACOS:
+        from guake.macos.i18n import gettext
+    else:
+        from locale import gettext
     from guake.globals import bindtextdomain
 
     builtins.__dict__["_"] = gettext

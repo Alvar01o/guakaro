@@ -37,12 +37,10 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-gi.require_version("Keybinder", "3.0")
 from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import Gtk
-from gi.repository import Keybinder
 
 from guake import gtk_version
 from guake import guake_version
@@ -59,6 +57,8 @@ from guake.globals import PROMPT_PROCESSES
 from guake.globals import TABS_SESSION_SCHEMA_VERSION
 from guake.gsettings import GSettingHandler
 from guake.keybindings import Keybindings
+from guake.macos import IS_MACOS
+from guake.macos import config_dir as macos_config_dir
 from guake.notebook import NotebookManager
 from guake.palettes import PALETTES
 from guake.paths import LOCALE_DIR
@@ -78,6 +78,15 @@ from guake.utils import RectCalculator
 from guake.utils import TabNameUtils
 from guake.utils import get_server_time
 from guake.utils import save_tabs_when_changed
+
+if IS_MACOS:
+    from guake.macos import application as macos_application
+    from guake.macos.hotkeys import Hotkeys
+
+    Keybinder = Hotkeys()
+else:
+    gi.require_version("Keybinder", "3.0")
+    from gi.repository import Keybinder
 
 log = logging.getLogger(__name__)
 
@@ -141,6 +150,9 @@ class Guake(SimpleGladeApp):
         log.info("Guake Terminal %s", guake_version())
         log.info("VTE %s", vte_version())
         log.info("Gtk %s", gtk_version())
+
+        if IS_MACOS:
+            macos_application.setup_application()
 
         self.hidden = True
         self.forceHide = False
@@ -693,6 +705,9 @@ class Guake(SimpleGladeApp):
     def show(self):
         """Shows the main window and grabs the focus on it."""
         self.hidden = False
+        if IS_MACOS:
+            # Follow the changes between the light and the dark mode
+            select_gtk_theme(self.settings)
 
         # setting window in all desktops
 
@@ -743,6 +758,11 @@ class Guake(SimpleGladeApp):
         self.window.present()
         self.window.deiconify()
         self.window.show()
+        if IS_MACOS:
+            macos_application.setup_window(
+                self.window, self.settings.general.get_boolean("window-ontop")
+            )
+            macos_application.activate()
         self.window.get_window().focus(time)
         self.window.set_type_hint(Gdk.WindowTypeHint.DOCK)
         self.window.set_type_hint(Gdk.WindowTypeHint.NORMAL)
@@ -783,6 +803,8 @@ class Guake(SimpleGladeApp):
         self.hidden = True
         self.get_widget("window-root").unstick()
         self.window.hide()  # Don't use hide_all here!
+        if IS_MACOS:
+            macos_application.give_focus_back()
 
         # Hide popover
         self.notebook_manager.get_current_notebook().popover.hide()
@@ -1405,6 +1427,8 @@ class Guake(SimpleGladeApp):
         pass
 
     def get_xdg_config_directory(self):
+        if IS_MACOS:
+            return macos_config_dir()
         xdg_config_home = os.environ.get("XDG_CONFIG_HOME", "~/.config")
         return Path(xdg_config_home, "guake").expanduser()
 
