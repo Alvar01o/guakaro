@@ -159,6 +159,20 @@ def schemas():
     return Gio.SettingsSchemaSource.new_from_directory(SCHEMA_DIR, None, False)
 
 
+def test_only_outdated_schemas_are_compiled(tmp_path, mocker):
+    run = mocker.patch("guake.macos.settings.compile_schemas")
+    schema = tmp_path / "test.gschema.xml"
+    schema.touch()
+    settings.compile_outdated_schemas(tmp_path)
+    assert run.call_count == 1
+    (tmp_path / "gschemas.compiled").touch()
+    settings.compile_outdated_schemas(tmp_path)
+    assert run.call_count == 1
+    os.utime(schema, (4e9, 4e9))
+    settings.compile_outdated_schemas(tmp_path)
+    assert run.call_count == 2
+
+
 def test_settings_are_stored_in_a_file(config, schemas):
     general = Gio.Settings.new_full(
         schemas.lookup("guake.general", False), settings.settings_backend(), None
@@ -208,6 +222,14 @@ def test_login_item(tmp_path, monkeypatch):
     assert agent["ProgramArguments"] == [sys.executable, "-m", "guake.main"]
     login_item.refresh(False)
     assert not login_item.agent_file().exists()
+
+
+def test_login_item_survives_homebrew_upgrades(monkeypatch):
+    prefix = "/opt/homebrew"
+    monkeypatch.setattr(sys, "executable", f"{prefix}/Cellar/guakaro/0.1.1/libexec/bin/python")
+    assert login_item.python_path() == f"{prefix}/opt/guakaro/libexec/bin/python"
+    monkeypatch.setattr(sys, "executable", "/src/guakaro/.venv/bin/python")
+    assert login_item.python_path() == "/src/guakaro/.venv/bin/python"
 
 
 def test_notification_markup():

@@ -4,6 +4,7 @@
 import logging
 import os
 import plistlib
+import re
 import sys
 
 from pathlib import Path
@@ -17,6 +18,14 @@ def agent_file() -> Path:
     return Path(f"~/Library/LaunchAgents/{LABEL}.plist").expanduser()
 
 
+def python_path():
+    """Path of the interpreter, without the version when Guakaro is installed by Homebrew.
+
+    The versioned directory is removed when Guakaro is upgraded, but the one in "opt" is not.
+    """
+    return re.sub(r"/Cellar/([^/]+)/[^/]+/", r"/opt/\1/", sys.executable)
+
+
 def refresh(enabled):
     """Create or remove the launch agent. macOS loads it on the next login."""
     path = agent_file()
@@ -25,7 +34,7 @@ def refresh(enabled):
         return
     agent = {
         "Label": LABEL,
-        "ProgramArguments": [sys.executable, "-m", "guake.main"],
+        "ProgramArguments": [python_path(), "-m", "guake.main"],
         "RunAtLoad": True,
         "ProcessType": "Interactive",
         "EnvironmentVariables": {"PATH": os.environ.get("PATH", os.defpath)},
