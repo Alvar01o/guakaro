@@ -60,6 +60,9 @@ class TerminalContextMenuCallbacks:
     def on_record_error(error):
         notifier.showMessage(_("The terminal can not be recorded"), str(error))
 
+    def on_resume_recording(self, *args):
+        self.terminal.start_automatic_recording(self.on_record_error)
+
     def on_stop_recording(self, *args):
         name = Path(self.terminal.recorder.filename).name
         self.terminal.stop_recording()

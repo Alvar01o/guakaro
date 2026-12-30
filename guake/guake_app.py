@@ -45,6 +45,7 @@ from gi.repository import Gtk
 from guake import gtk_version
 from guake import guake_version
 from guake import notifier
+from guake import recordings
 from guake import vte_version
 from guake.about import AboutDialog
 from guake import projects
@@ -232,6 +233,12 @@ class Guake(SimpleGladeApp):
         # Notify about the commands which finish while doing something else
         self.command_watcher = CommandWatcher(self)
         GLib.timeout_add_seconds(SECONDS_BETWEEN_CHECKS, self.command_watcher.check)
+
+        # Also if they are not made any more
+        recordings.clean()
+        GLib.timeout_add_seconds(
+            recordings.SECONDS_BETWEEN_CLEANINGS, lambda: (recordings.clean(), True)[-1]
+        )
 
         # Workspace tracking
         self.notebook_manager = NotebookManager(

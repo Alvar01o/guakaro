@@ -121,3 +121,45 @@ def test_file_which_can_not_be_written(terminal, record, monkeypatch):  # noqa: 
     terminal.feed_child(b"echo text\n")
     assert wait_for(lambda: errors)
     assert session.closed and session not in SessionRecorder.active and len(errors) == 1
+
+
+@needs_vte
+def test_idle_without_output(terminal, record, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(recorder, "SECONDS_TO_SHOW", 0.2)
+    session, path = record()
+    terminal.feed_child(b"echo fir''st\n")
+    assert wait_for(lambda: "\nfirst\n" in path.read_text())
+    assert wait_for(lambda: not session.scheduled)
+    terminal.feed_child(b"echo sec''ond\n")
+    assert wait_for(lambda: "\nsecond\n" in path.read_text())
+
+
+@needs_vte
+def test_automatic_recording_in_several_files(terminal, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(recorder, "MS_BETWEEN_WRITES", 20)
+    names = [str(tmp_path / f"{number}.log") for number in range(100)]
+    pending = iter(names)
+    session = SessionRecorder(
+        terminal, next(pending), next_file=lambda: next(pending), max_size=2000
+    )
+    OutputBridge(terminal, session.listen)
+    for start in (1, 1001, 2001):
+        end = start + 999
+        terminal.feed_child(f"seq {start} {end}\n".encode())
+        assert wait_for(lambda end=end: f"\n{end}\n" in open(session.filename).read())
+    session.stop()
+    assert wait_for(lambda: session.closed)
+    files = sorted(tmp_path.iterdir(), key=lambda path: int(path.stem))
+    assert len(files) > 2 and all(path.stat().st_mode & 0o777 == 0o600 for path in files)
+    lines = "".join(path.read_text() for path in files).splitlines()
+    assert [line for line in lines if line.isdigit()] == [str(n) for n in range(1, 3001)]
+
+
+@needs_vte
+def test_automatic_recording_without_anything(terminal, tmp_path):  # noqa: F811
+    path = tmp_path / "empty.log"
+    session = SessionRecorder(terminal, str(path), next_file=lambda: None, max_size=2000)
+    OutputBridge(terminal, session.listen)
+    assert path.exists()
+    SessionRecorder.finish_all()
+    assert session.closed and not path.exists()

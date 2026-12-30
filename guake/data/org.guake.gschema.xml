@@ -353,6 +353,11 @@
             <summary>Let the programs copy to the clipboard.</summary>
             <description>Allow the programs of the terminal to replace the clipboard with the OSC 52 sequence. They can never read it.</description>
         </key>
+        <key name="record-terminals" type="b">
+            <default>false</default>
+            <summary>Record all the terminals.</summary>
+            <description>Save what every terminal shows in a private folder, where it is deleted after some days.</description>
+        </key>
         <key name="confirm-paste" type="b">
             <default>true</default>
             <summary>Ask before pasting several lines.</summary>

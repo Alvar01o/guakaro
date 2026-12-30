@@ -2032,6 +2032,38 @@ msgstr "Seleccionar todo"
 msgid "Open URL under terminal cursor"
 msgstr "Abrir la URL bajo el cursor del terminal"
 
+#: guake/prefs_pages.py
+msgid "Recordings"
+msgstr "Grabaciones"
+
+#: guake/prefs_pages.py
+msgid "Record all the terminals"
+msgstr "Grabar todas las terminales"
+
+#: guake/prefs_pages.py
+msgid "Everything they show, also a password or a key if a command shows it"
+msgstr "Todo lo que muestren, también una contraseña o una clave si un comando la muestra"
+
+#: guake/prefs_pages.py
+msgid "Open"
+msgstr "Abrir"
+
+#: guake/prefs_pages.py
+msgid "Folder of the recordings"
+msgstr "Carpeta de las grabaciones"
+
+#: guake/prefs_pages.py
+msgid "Only you can read them. They are deleted after {} days."
+msgstr "Solo tú puedes leerlas. Se borran después de {} días."
+
+#: guake/menus.py
+msgid "Resume recording"
+msgstr "Reanudar la grabación"
+
+#: guake/menus.py
+msgid "Open recordings"
+msgstr "Abrir las grabaciones"
+
 #~ msgid "key binding error"
 #~ msgstr "Error al asignar tecla"
 

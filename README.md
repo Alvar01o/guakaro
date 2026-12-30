@@ -35,7 +35,9 @@ port, not affiliated with or endorsed by the Guake team.
 - **Tells you when a long command ends**, if you are doing something else.
 - **Asks before pasting several lines** into a shell, so nothing runs by accident.
 - **Saved commands**: find one and run it with [<kbd>⇧⌘P</kbd>](#saved-commands).
-- **Highlights words** such as ERROR, and [records a terminal to a file](#record-a-terminal).
+- **Highlights words** such as ERROR in the output.
+- **Records what the terminals show**, [one or all of them](#recordings), to find an error that is
+  no longer on the screen.
 - **Copies from a server** to the clipboard of your Mac, [if you allow it](#copy-from-a-server).
 - **Follows the dark mode** of the system.
 - **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects).
@@ -164,14 +166,23 @@ Turn on **Highlight words in the terminal** in **Preferences → Appearance** to
 `error` or `warning` with a color. You choose the words for red, yellow and green. They are only
 marked on the screen: what the programs write does not change.
 
-### Record a terminal
+### Recordings
 
 Right click on a terminal and choose **Record to a file...** to save what it shows from then on. The
 file has plain text, without the codes of the colors, and it leaves out programs that take up the
 whole screen, such as vim.
 
-Only your user can read the file, but it has everything that is shown. Check it before you share it.
-Commands that print a huge amount of text take longer while the terminal is being recorded.
+To record every terminal without having to remember it, turn on **Record all the terminals** in
+**Preferences → General**. It is off by default. Each terminal has its own file, named with the date
+and the time, and **Open recordings** in the menu of the terminal takes you to them.
+
+- The recordings are deleted after 7 days, and the oldest ones before that if they take over 1 GB.
+  Rename the ones you want to keep, or move them to another folder.
+- **Stop recording** in the menu stops only that terminal, and **Resume recording** starts it again.
+- They stay in `~/Library/Application Support/Guakaro/Recordings`, and nothing is sent anywhere.
+
+Only your user can read the recordings, but they have everything that is shown, also a password or a
+key if a command shows it. Check them before you share them.
 
 ### Copy from a server
 

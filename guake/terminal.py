@@ -56,6 +56,7 @@ from guake.globals import TERMINAL_MATCH_TAGS
 from guake.highlighter import Highlighter
 from guake.macos import IS_MACOS
 from guake.output_bridge import OutputBridge
+from guake import recordings
 from guake.recorder import SessionRecorder
 from guake.utils import HidePrevention
 from guake.utils import get_process_name
@@ -281,6 +282,26 @@ class GuakeTerminal(Vte.Terminal):
         """Save in a file everything that is written from now on"""
         self.stop_recording()
         self.recorder = SessionRecorder(self, filename, on_error)
+        self.listen_to_output(self.recorder.listen)
+
+    def start_automatic_recording(self, on_error=None):
+        """Record in the folder of Guake, whose old files are deleted"""
+        if self.shell_pty is None or self.is_recording() or not SessionRecorder.is_supported():
+            return
+        self.stop_recording()
+        try:
+            self.recorder = SessionRecorder(
+                self,
+                recordings.new_file(),
+                on_error,
+                next_file=recordings.new_file,
+                max_size=recordings.MAX_FILE_SIZE,
+            )
+        except OSError as error:
+            log.error("The terminal can not be recorded: %s", error)
+            if on_error:
+                on_error(error)
+            return
         self.listen_to_output(self.recorder.listen)
 
     def stop_recording(self):
@@ -727,6 +748,8 @@ class GuakeTerminal(Vte.Terminal):
         self.shell_pty = self.get_pty()
         if self.guake.settings.general.get_boolean("copy-from-programs"):
             self.listen_to_output(clipboard_parser.listener(self.copy_text))
+        if self.guake.settings.general.get_boolean("record-terminals"):
+            self.start_automatic_recording()
 
         if libutempter is not None:
             libutempter.utempter_add_record(self.shell_pty.get_fd(), os.uname()[1])

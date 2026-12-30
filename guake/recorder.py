@@ -23,7 +23,7 @@ from gi.repository import Vte
 
 log = logging.getLogger(__name__)
 
-MS_BETWEEN_WRITES = 500
+MS_BETWEEN_WRITES = 100
 SECONDS_TO_FINISH = 3
 # What the hidden terminal needs, with room to spare, to show what it has received
 SECONDS_TO_SHOW = 1
@@ -86,8 +86,13 @@ class SessionRecorder:
 
     active = set()
 
-    def __init__(self, terminal, filename, on_error=None):
+    def __init__(self, terminal, filename, on_error=None, next_file=None, max_size=0):
+        """With next_file, which returns the path of another file, it is an automatic recording:
+        it continues there when there are more than max_size bytes, and it is not kept if empty.
+        """
         self.filename = filename
+        self.next_file = next_file
+        self.max_size = max_size
         self.on_error = on_error
         self.terminal = terminal
         self.filter = ScreenFilter()
@@ -95,21 +100,26 @@ class SessionRecorder:
         self.closed = False
         self.stopping = None
         self.last_output = time.monotonic()
-        # A session can have private things
-        descriptor = os.open(filename, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        self.file = os.fdopen(descriptor, "wb")
-        self.saved_size = 0
+        self.scheduled = False
+        self.open_file()
 
         # Begin with the line of the cursor, in the same place of the screen
         column, row = terminal.get_cursor_position()
         top = max(0, int(terminal.get_vadjustment().get_upper()) - terminal.get_row_count())
         self.create_screen(max(0, row - top), text_between(terminal, row, row, column))
         self.active.add(self)
-        GLib.timeout_add(MS_BETWEEN_WRITES, self.poll)
+        self.schedule()
 
     @staticmethod
     def is_supported():
         return hasattr(Vte.Terminal, "get_text_range_format")
+
+    def open_file(self):
+        # A session can have private things
+        descriptor = os.open(self.filename, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        self.file = os.fdopen(descriptor, "wb")
+        self.saved_size = 0
+        self.saved_screen = b""
 
     def size(self):
         return self.terminal.get_column_count(), self.terminal.get_row_count()
@@ -130,6 +140,13 @@ class SessionRecorder:
     def listen(self, data):
         """Listener of an OutputBridge. It is called from another thread."""
         self.output.append(data)
+        self.schedule()
+
+    def schedule(self):
+        """There is nothing to do while the terminal does not write"""
+        if not self.scheduled:
+            self.scheduled = True
+            GLib.timeout_add(MS_BETWEEN_WRITES, self.poll)
 
     def on_title_changed(self, screen):
         if screen.get_property("window-title") == END_TITLE:
@@ -164,25 +181,36 @@ class SessionRecorder:
         return bool(text)
 
     def poll(self):
+        # Before reading the output, since more can come at any time from the other thread
+        self.scheduled = False
+        if self.update():
+            self.schedule()
+        return GLib.SOURCE_REMOVE
+
+    def update(self):
+        """Return if it has to be called again, even if the terminal does not write more"""
         if self.closed:
-            return GLib.SOURCE_REMOVE
+            return False
         if self.stopping:
             if time.monotonic() - self.stopping > SECONDS_TO_FINISH:
                 self.close()
-            return GLib.SOURCE_CONTINUE
+            return not self.closed
         if self.changing_size:
-            return GLib.SOURCE_CONTINUE
-        changed = self.feed_output()
-        if self.stopping:
-            self.screen.feed(END_MARK)
-        elif self.size() != self.screen_size and min(self.size()) > 1:
+            return True
+        if self.size() != self.screen_size and min(self.size()) > 1:
+            # What comes after the change is for the next screen
             self.changing_size = True
             self.screen.feed(END_MARK)
-        if changed:
+            return True
+        if self.feed_output():
             self.last_output = time.monotonic()
-        if time.monotonic() - self.last_output < SECONDS_TO_SHOW:
-            self.write()
-        return GLib.SOURCE_CONTINUE
+        if self.stopping:
+            self.screen.feed(END_MARK)
+            return True
+        if time.monotonic() - self.last_output > SECONDS_TO_SHOW:
+            return False
+        self.write()
+        return not self.closed
 
     def first_row_in_screen(self):
         """The rows before this one can not change any more"""
@@ -199,23 +227,39 @@ class SessionRecorder:
         if end is None:
             in_screen = text_between(self.screen, first, first + self.screen_size[1])
             in_screen = in_screen.rstrip().encode()
+        if not lines and in_screen == self.saved_screen:
+            return
         try:
             self.file.seek(self.saved_size)
             self.file.write(lines + in_screen)
             self.file.truncate()
             self.file.flush()
+            self.saved_size += len(lines)
+            self.saved_screen = in_screen
+            if self.next_file and self.saved_size > self.max_size:
+                self.continue_in_another_file()
         except OSError as error:
             log.error("The session can not be saved in %s: %s", self.filename, error)
             self.close(failed=True)
             if self.on_error:
                 self.on_error(error)
             return
-        self.saved_size += len(lines)
         self.next_row = max(self.next_row, first)
         if self.next_row - self.trimmed_row > MAX_KEPT:
             self.screen.set_scrollback_lines(self.screen_size[1])
             self.screen.set_scrollback_lines(-1)
             self.trimmed_row = self.next_row
+
+    def continue_in_another_file(self):
+        """The lines in the screen, which can still change, go to the next one"""
+        self.file.truncate(self.saved_size)
+        self.file.close()
+        self.filename = self.next_file()
+        self.open_file()
+
+    def is_empty(self):
+        """There is only a prompt, at most"""
+        return not self.saved_size and b"\n" not in self.saved_screen
 
     def stop(self):
         """Stop as soon as everything written until now is in the file"""
@@ -234,6 +278,8 @@ class SessionRecorder:
                 if not failed and self.file.tell():
                     self.file.write(b"\n")
                 self.file.close()
+                if self.next_file and self.is_empty():
+                    os.unlink(self.filename)
             except OSError as error:
                 log.error("The session can not be saved in %s: %s", self.filename, error)
         return GLib.SOURCE_REMOVE
