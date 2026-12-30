@@ -1,6 +1,7 @@
 import gi
 
 gi.require_version("Gtk", "3.0")
+from gi.repository import GLib
 from gi.repository import Gtk
 
 
@@ -35,6 +36,58 @@ class RenameDialog(Gtk.Dialog):
 
     def get_text(self):
         return self.entry.get_text()
+
+
+class ProjectCommandsDialog(Gtk.Dialog):
+    """Shows the commands of a project before running them for the first time."""
+
+    RUN = 1
+    ONLY_OPEN = 2
+
+    def __init__(self, parent, project):
+        super().__init__(title=_("Open project"), transient_for=parent, modal=True)
+        self.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        self.add_button(_("Open without running them"), self.ONLY_OPEN)
+        self.add_button(_("Run commands"), self.RUN)
+        self.set_default_response(Gtk.ResponseType.CANCEL)
+        self.set_default_size(560, -1)
+
+        title = Gtk.Label(xalign=0, wrap=True)
+        title.set_markup(
+            "<b>{}</b>\n{}".format(
+                GLib.markup_escape_text(_("Do you want to run the commands of this project?")),
+                GLib.markup_escape_text(project.directory),
+            )
+        )
+        commands = Gtk.Label(xalign=0, yalign=0, selectable=True, can_focus=False)
+        commands.set_text(
+            "\n\n".join(
+                f"{name}  ({directory})\n    {command}"
+                for name, directory, command in project.commands()
+            )
+        )
+        scrolled = Gtk.ScrolledWindow(max_content_height=300, propagate_natural_height=True)
+        scrolled.set_shadow_type(Gtk.ShadowType.IN)
+        commands.set_property("margin", 12)
+        scrolled.add(commands)
+        note = Gtk.Label(
+            label=_(
+                "Only run them if you trust its author. You will be asked again if they change."
+            ),
+            xalign=0,
+            wrap=True,
+        )
+        content = self.get_content_area()
+        content.set_spacing(12)
+        content.set_border_width(12)
+        for widget in (title, scrolled, note):
+            content.add(widget)
+        self.show_all()
+
+    def ask(self):
+        response = self.run()
+        self.destroy()
+        return response
 
 
 class PromptQuitDialog(Gtk.MessageDialog):

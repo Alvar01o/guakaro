@@ -233,7 +233,11 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
                 for index, pane in enumerate(panes):
                     missing += 1 if (pane["type"] or "").startswith("dual") else -1
                     if missing == 0:
-                        return panes[: index + 1]
+                        # The commands of a project are never saved
+                        return [
+                            {key: value for key, value in item.items() if key != "command"}
+                            for item in panes[: index + 1]
+                        ]
         return []
 
     def restore_box_layout(self, box, panes: list):
@@ -293,6 +297,8 @@ class RootTerminalBox(Gtk.Overlay, TerminalHolder):
             term.set_custom_colors_from_dict(cur.get("custom_colors", None))
             box.set_terminal(term)
             self.get_notebook().terminal_attached(term)
+            if cur.get("command"):
+                term.execute_when_ready(cur["command"])
 
     def set_last_terminal_focused(self, terminal):
         moved = self.last_terminal_focused not in (None, terminal)
@@ -709,6 +715,7 @@ class TabLabelEventBox(Gtk.EventBox):
         self.notebook = notebook
         self._text = text
         self._activity = False
+        self._color = ""
         self.box = Gtk.Box(homogeneous=Gtk.Orientation.HORIZONTAL, spacing=0, visible=True)
         self.label = Gtk.Label(label=text, visible=True)
         self.close_button = Gtk.Button(
@@ -747,12 +754,28 @@ class TabLabelEventBox(Gtk.EventBox):
     def get_activity(self):
         return self._activity
 
+    def set_color(self, color):
+        """Show a dot with a color, such as "red" or "#ff8800", before the title."""
+        rgba = Gdk.RGBA()
+        if color and rgba.parse(color):
+            channels = (rgba.red, rgba.green, rgba.blue)
+            self._color = "#" + "".join(f"{round(channel * 255):02x}" for channel in channels)
+        else:
+            self._color = ""
+        self._render()
+
+    def get_color(self):
+        return self._color
+
     def _render(self):
+        dot = f'<span foreground="{self._color}">●</span> ' if self._color else ""
         if self._activity:
             self.label.set_markup(
-                f'<span foreground="{TAB_ACTIVITY_COLOR}" weight="bold">'
+                f'{dot}<span foreground="{TAB_ACTIVITY_COLOR}" weight="bold">'
                 f"{GLib.markup_escape_text(self._text)}</span>"
             )
+        elif dot:
+            self.label.set_markup(dot + GLib.markup_escape_text(self._text))
         else:
             self.label.set_text(self._text)
 

@@ -29,6 +29,7 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 - **Mac shortcuts**: <kbd>⌘T</kbd>, <kbd>⌘D</kbd>, <kbd>⌘W</kbd>, <kbd>⌘C</kbd>, <kbd>⌘V</kbd>…
 - **Your style**: dozens of color palettes, transparency, background image and fonts.
 - **Follows the dark mode** of the system.
+- **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects)
 - **Scriptable** from the command line.
 
 ![The appearance preferences](docs/images/preferences.png)
@@ -119,6 +120,30 @@ and `guakaro --restore-preferences FILE` to move them to another Mac.
 
 With a background image, the transparency setting controls how much of the image is visible. Remove
 the image to see the desktop through the terminal.
+
+## Projects
+
+Add a `.guakaro.yml` file to a repository to open everything you need to work on it:
+
+```yaml
+tabs:
+  - name: server
+    color: green
+    directory: web          # Relative to the file
+    command: npm run dev
+  - name: work
+    layout: columns         # Or rows
+    panes:
+      - git status
+      -                     # An empty pane
+      - command: npm test
+        directory: web
+```
+
+Then run `guakaro .` in that folder. If the project is already open, it takes you to its tabs.
+
+The first time, Guakaro shows you the commands and asks before running them, and it asks again if the
+file changes. You can also open the tabs without running anything.
 
 ## Known limitations
 

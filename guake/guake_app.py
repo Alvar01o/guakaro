@@ -47,8 +47,10 @@ from guake import guake_version
 from guake import notifier
 from guake import vte_version
 from guake.about import AboutDialog
+from guake import projects
 from guake.common import gladefile
 from guake.common import pixmapfile
+from guake.dialogs import ProjectCommandsDialog
 from guake.dialogs import PromptQuitDialog
 from guake.globals import ALIGN_BOTTOM
 from guake.globals import MAX_TRANSPARENCY
@@ -1259,7 +1261,7 @@ class Guake(SimpleGladeApp):
             pass
 
         current_directory = term.get_current_directory()
-        if current_directory != term.directory:
+        if current_directory != getattr(term, "directory", current_directory):
             term.directory = current_directory
             terminal_directory_changed(self)
 
@@ -1350,6 +1352,62 @@ class Guake(SimpleGladeApp):
         self.get_notebook().new_page_with_focus(
             directory, position=position, open_tab_cwd=open_tab_cwd
         )
+
+    def open_project_later(self, directory):
+        """Open a project without making the caller wait for the answer of the user"""
+
+        def open_project():
+            try:
+                self.open_project(projects.load(directory))
+            except projects.ProjectError as error:
+                log.error("%s: %s", directory, error)
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(open_project)
+
+    def open_project(self, project):
+        """Open the tabs of a project, or go to them if they are already open."""
+        if self.hidden:
+            self.show()
+        restored = []
+        for page in self.get_notebook().iter_pages():
+            if getattr(page, "project", None) == project.directory:
+                if not page.project_restored:
+                    self.get_notebook().set_current_page(self.get_notebook().page_num(page))
+                    return
+                restored.append(page)
+
+        run_commands = True
+        trusted = projects.TrustStore(self.get_xdg_config_directory())
+        if project.commands() and not trusted.is_trusted(project):
+            HidePrevention(self.window).prevent()
+            response = ProjectCommandsDialog(self.window, project).ask()
+            HidePrevention(self.window).allow()
+            if response not in (ProjectCommandsDialog.RUN, ProjectCommandsDialog.ONLY_OPEN):
+                return
+            run_commands = response == ProjectCommandsDialog.RUN
+            if run_commands:
+                trusted.trust(project)
+
+        notebook = self.get_notebook()
+        first = None
+        for tab in project.tabs:
+            page, page_num, _terminal = notebook.new_page_with_focus(
+                label=tab.name, user_set=True, empty=True
+            )
+            page.project = project.directory
+            page.project_restored = False
+            notebook.get_tab_label(page).set_color(tab.color)
+            page.restore_box_layout(page.child, projects.layout_panes(tab, run_commands))
+            first = page if first is None else first
+        # The tabs of the previous session have the folders of the project, but not its commands
+        for page in restored:
+            if not notebook.get_running_fg_processes_page(page):
+                notebook.delete_page(notebook.page_num(page))
+        notebook.set_current_page(notebook.page_num(first))
+        self.set_terminal_focus()
+        if self.settings.general.get_boolean("save-tabs-when-changed"):
+            self.save_tabs()
 
     def find_tab(self, directory=None):
         log.debug("find")
@@ -1505,6 +1563,8 @@ class Guake(SimpleGladeApp):
                             "panes": panes,
                             "label": nb.get_tab_text_index(index),
                             "custom_label_set": getattr(page, "custom_label_set", False),
+                            "color": nb.get_tab_label(page).get_color(),
+                            "project": getattr(page, "project", None),
                         }
                     )
                 except FileNotFoundError:
@@ -1609,6 +1669,9 @@ class Guake(SimpleGladeApp):
                             box, page_num, term = nb.new_page_with_focus(
                                 label=tab["label"], user_set=tab["custom_label_set"], empty=True
                             )
+                            box.project = tab.get("project")
+                            box.project_restored = True
+                            nb.get_tab_label(box).set_color(tab.get("color"))
                             box.restore_box_layout(box.child, tab["panes"])
                         else:
                             directory = (
