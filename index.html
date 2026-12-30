@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guakaro – A drop-down terminal for macOS</title>
+<meta name="description" content="Press a key and your terminal slides in over whatever you are doing. Free and open source, based on Guake.">
+<meta property="og:title" content="Guakaro">
+<meta property="og:description" content="A drop-down terminal for macOS. Free and open source.">
+<meta property="og:image" content="https://alvar01o.github.io/guakaro/social.png">
+<meta property="og:url" content="https://alvar01o.github.io/guakaro/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1c1b22; --muted: #5d5b69; --line: #e2e0e8; --soft: #f5f4f8; --accent: #6a3a8c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16151b; --fg: #f1eff6; --muted: #a9a6b6; --line: #302e39; --soft: #1f1e26; --accent: #c79be6; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.hero { color: #fff; background: linear-gradient(135deg, #1a2954, #61387a 50%, #ed7d5c); }
+.hero .window { display: block; width: 82%; max-width: 1200px; margin: 0 auto; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.hero .text { text-align: center; padding: 56px 24px 72px; }
+h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+.hero p { font-size: clamp(18px, 2.4vw, 22px); max-width: 620px; margin: 0 auto 28px; }
+.button { display: inline-block; margin: 0 6px 12px; padding: 11px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2b1d3f; background: #fff; }
+.button.second { color: #fff; background: rgba(0, 0, 0, .28); }
+a:focus-visible { outline: 3px solid #ffb59f; outline-offset: 3px; }
+section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+h2 { font-size: 30px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+h3 { font-size: 18px; margin: 0 0 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px 36px; }
+.grid p { margin: 0; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.two > * { min-width: 0; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } .hero .window { width: 100%; } section { padding: 48px 0; } }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; margin: 0 0 16px; padding: 18px; border-radius: 8px; background: #1e1f29; color: #f8f8f2; font: 14px/1.65 Menlo, Consolas, monospace; }
+code { white-space: nowrap; }
+kbd { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); font: 14px -apple-system, sans-serif; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 9px 0; border-bottom: 1px solid var(--line); }
+td + td { padding-left: 20px; }
+footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="window" src="terminal.png" width="2410" height="944" alt="Guakaro at the top of the screen, with three tabs and three panes">
+  <div class="text">
+    <h1>Guakaro</h1>
+    <p>A drop-down terminal for macOS. Press a key and it appears over whatever you are doing. Press it again and you are back where you were.</p>
+    <a class="button" href="#install">Install</a>
+    <a class="button second" href="https://github.com/Alvar01o/guakaro">View on GitHub</a>
+  </div>
+</header>
+<main>
+  <section><div class="wrap">
+    <h2>Always one key away</h2>
+    <div class="grid">
+      <div><h3>No special permissions</h3><p>The global shortcut works without access to Accessibility or Input Monitoring.</p></div>
+      <div><h3>Out of your way</h3><p>When it hides, the app you were using gets the focus back.</p></div>
+      <div><h3>Tabs and panes</h3><p>Split the terminal as you like. Your layout is there the next time you open it.</p></div>
+      <div><h3>Mac shortcuts</h3><p>⌘T, ⌘D and ⌘W do what you expect, and you can change every one of them.</p></div>
+      <div><h3>Your style</h3><p>Color palettes, transparency, background images, fonts and dark mode.</p></div>
+      <div><h3>Scriptable</h3><p>Open tabs, split panes and run commands from your own scripts.</p></div>
+    </div>
+  </div></section>
+  <section id="install"><div class="wrap two">
+    <div>
+      <h2>Install</h2>
+<pre>git clone https://github.com/Alvar01o/guakaro.git
+cd guakaro
+make macos-dev
+make macos-app
+open build/Guakaro.app</pre>
+      <p>Then press <kbd>F12</kbd>, or <kbd>fn</kbd> + <kbd>F12</kbd> on most Mac keyboards.</p>
+    </div>
+    <div>
+      <h2>Requirements</h2>
+      <ul>
+        <li>macOS 26 with Apple Silicon. Other versions and Intel Macs have not been tested.</li>
+        <li><a href="https://brew.sh">Homebrew</a></li>
+        <li>Xcode command line tools: <code>xcode-select --install</code></li>
+        <li>About 1 GB of disk space</li>
+      </ul>
+      <p>This is an early version, installed from the source code. See the <a href="https://github.com/Alvar01o/guakaro#known-limitations">known limitations</a>.</p>
+    </div>
+  </div></section>
+  <section><div class="wrap two">
+    <div>
+      <h2>Shortcuts</h2>
+      <table>
+        <tr><td><kbd>F12</kbd></td><td>Show or hide</td></tr>
+        <tr><td><kbd>⌘T</kbd></td><td>New tab</td></tr>
+        <tr><td><kbd>⌘D</kbd> <kbd>⇧⌘D</kbd></td><td>Split side by side, or top and bottom</td></tr>
+        <tr><td><kbd>⌘W</kbd></td><td>Close the pane</td></tr>
+        <tr><td><kbd>⌥⌘</kbd> + arrows</td><td>Move between panes</td></tr>
+        <tr><td><kbd>⌘↑</kbd> <kbd>⌘↓</kbd></td><td>Change the height</td></tr>
+        <tr><td><kbd>⌘↩</kbd></td><td>Fill the screen</td></tr>
+      </table>
+    </div>
+    <img src="preferences.png" width="1000" height="880" loading="lazy" alt="The appearance preferences: font, color palette and transparency">
+  </div></section>
+  <section><div class="wrap">
+    <h2>Help build it</h2>
+    <p>Guakaro is free software and contributions are open. Trying it on a different Mac and telling us what happened is already a big help.</p>
+    <p><a href="https://github.com/Alvar01o/guakaro/blob/main/CONTRIBUTING.md">Contributing guide</a> · <a href="https://github.com/Alvar01o/guakaro/issues">Issues</a> · <a href="https://github.com/Alvar01o/guakaro/releases">Releases</a></p>
+  </div></section>
+</main>
+<footer><div class="wrap">Based on <a href="https://github.com/Guake/guake">Guake</a>, the drop-down terminal for GNOME. Guakaro is an independent project, not affiliated with or endorsed by the Guake team. Licensed under the GPL, version 2 or later.</div></footer>
+</body>
+</html>
