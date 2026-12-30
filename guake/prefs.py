@@ -27,13 +27,12 @@ from textwrap import dedent
 import gi
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("Vte", "2.91")  # vte-0.38
-from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import Gtk
-from gi.repository import Vte
 
+from guake.appearance import AppearancePage
+from guake.appearance import set_up_window
 from guake.common import ShowableError
 from guake.common import get_binaries_from_path
 from guake.common import gladefile
@@ -52,7 +51,6 @@ from guake.globals import QUICK_OPEN_MATCHERS
 from guake.macos import IS_MACOS
 from guake.macos import login_item
 from guake.macos import preferences as macos_preferences
-from guake.palettes import PALETTES
 from guake.paths import AUTOSTART_FOLDER
 from guake.paths import LOCALE_DIR
 from guake.paths import LOGIN_DESTOP_PATH
@@ -635,9 +633,6 @@ class PrefsCallbacks:
     def on_reset_compat_defaults_clicked(self, btn):
         self.prefDlg.on_reset_compat_defaults_clicked(btn)
 
-    def on_palette_name_changed(self, combo):
-        self.prefDlg.on_palette_name_changed(combo)
-
     def on_cursor_shape_changed(self, combo):
         self.prefDlg.on_cursor_shape_changed(combo)
 
@@ -697,6 +692,7 @@ class PrefsDialog(SimpleGladeApp):
         self.window = self.get_widget("config-window")
         self.get_widget("config-window").connect("destroy", self.on_destroy)
         self.make_pages_scrollable()
+        set_up_window(self)
         if IS_MACOS:
             macos_preferences.add_animation_option(self)
 
@@ -747,10 +743,6 @@ class PrefsDialog(SimpleGladeApp):
         self.demo_terminal_box = self.get_widget("demo_terminal_box")
         self.demo_terminal_box.add(self.demo_terminal)
 
-        pid = self.spawn_sync_pid(None, self.demo_terminal)
-
-        self.demo_terminal.pid = pid
-
         self.settings.general.bind(
             "tab-close-buttons",
             self.get_widget("tab-close-buttons"),
@@ -764,46 +756,6 @@ class PrefsDialog(SimpleGladeApp):
         self.populate_gtk_theme_names()
         self.load_configs()
         self.get_widget("config-window").hide()
-
-    def spawn_sync_pid(self, directory=None, terminal=None):
-        argv = []
-        user_shell = self.settings.general.get_string("default-shell")
-        if user_shell and os.path.exists(user_shell):
-            argv.append(user_shell)
-        else:
-            argv.append(os.environ["SHELL"])
-
-        login_shell = self.settings.general.get_boolean("use-login-shell")
-        if login_shell:
-            argv.append("--login")
-
-        if isinstance(directory, str):
-            wd = directory
-        else:
-            wd = os.environ["HOME"]
-
-        pid = terminal.spawn_sync(
-            Vte.PtyFlags.DEFAULT,
-            wd,
-            argv,
-            [],
-            GLib.SpawnFlags.DO_NOT_REAP_CHILD,
-            None,
-            None,
-            None,
-        )
-
-        try:
-            tuple_type = gi._gi.ResultTuple  # pylint: disable=c-extension-no-member
-        except:  # pylint: disable=bare-except
-            tuple_type = tuple
-        if isinstance(pid, (tuple, tuple_type)):
-            # Return a tuple in 2.91
-            # https://lazka.github.io/pgi-docs/Vte-2.91/classes/Terminal.html#Vte.Terminal.spawn_sync
-            pid = pid[1]
-        if not isinstance(pid, int):
-            raise TypeError("pid must be an int")
-        return pid
 
     def show(self):
         """Calls the main window show_all method and presents the
@@ -840,7 +792,6 @@ class PrefsDialog(SimpleGladeApp):
         self.get_widget("config-window").hide()
 
     def on_destroy(self, window):
-        self.demo_terminal.kill()
         self.demo_terminal.destroy()
 
     def toggle_prompt_on_quit_sensitivity(self, combo):
@@ -915,15 +866,10 @@ class PrefsDialog(SimpleGladeApp):
         self.reload_erase_combos()
         self.get_widget("word_chars_entry").set_text(self.settings.general.get_string("word-chars"))
 
-    def on_palette_name_changed(self, combo):
-        """Changes the value of palette in dconf"""
-        palette_name = combo.get_active_text()
-        if palette_name not in PALETTES:
-            return
-        self.settings.styleFont.set_string("palette", PALETTES[palette_name])
-        self.settings.styleFont.set_string("palette-name", palette_name)
-        self.set_palette_colors(PALETTES[palette_name])
-        self.update_demo_palette(PALETTES[palette_name])
+    def on_theme_changed(self, palette):
+        """Shows the colors of the theme in the buttons and the demo"""
+        self.set_palette_colors(palette)
+        self.update_demo_palette(palette)
 
     def on_cursor_shape_changed(self, combo):
         """Changes the value of cursor_shape in dconf"""
@@ -943,25 +889,8 @@ class PrefsDialog(SimpleGladeApp):
         palette = ":".join(palette)
         self.settings.styleFont.set_string("palette", palette)
         self.settings.styleFont.set_string("palette-name", _("Custom"))
-        self.set_palette_name("Custom")
-        self.update_demo_palette(palette)
 
     # this methods should be moved to the GuakeTerminal class FROM HERE
-
-    def set_palette_name(self, palette_name):
-        """If the given palette matches an existing one, shows it in the
-        combobox
-        """
-        combo = self.get_widget("palette_name")
-        found = False
-        log.debug("wanting palette: %r", palette_name)
-        for i in combo.get_model():
-            if i[0] == palette_name:
-                combo.set_active_iter(i.iter)
-                found = True
-                break
-        if not found:
-            combo.set_active(self.custom_palette_index)
 
     def update_demo_palette(self, palette):
         self.set_colors_from_settings()
@@ -991,13 +920,6 @@ class PrefsDialog(SimpleGladeApp):
         self.demo_terminal.set_colors(font_color, bg_color, palette_list[:16])
 
     # TO HERE (see above)
-    def fill_palette_names(self):
-        combo = self.get_widget("palette_name")
-        for palette in sorted(PALETTES):
-            combo.append_text(palette)
-        self.custom_palette_index = len(PALETTES)
-        combo.append_text(_("Custom"))
-
     def set_cursor_shape(self, shape_index):
         self.get_widget("cursor_shape").set_active(shape_index)
 
@@ -1340,12 +1262,11 @@ class PrefsDialog(SimpleGladeApp):
         self.get_widget("background_image_layout_mode").set_active(value)
 
         # palette
-        self.fill_palette_names()
-        value = self.settings.styleFont.get_string("palette-name")
-        self.set_palette_name(value)
-        value = self.settings.styleFont.get_string("palette")
-        self.set_palette_colors(value)
-        self.update_demo_palette(value)
+        old_page = self.get_widget("vbox6")
+        parent = old_page.get_parent()
+        page = AppearancePage(self)
+        parent.remove(old_page)
+        parent.add(page)
 
         # cursor shape
         value = self.settings.style.get_int("cursor-shape")

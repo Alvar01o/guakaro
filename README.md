@@ -8,6 +8,7 @@ doing. Press it again and you are back in the app you came from.
 [Website](https://alvar01o.github.io/guakaro/) ·
 [Install](#install) ·
 [Shortcuts](#shortcuts) ·
+[Themes](#themes) ·
 [Projects](#projects) ·
 [Contributing](CONTRIBUTING.md) ·
 [Releases](https://github.com/Alvar01o/guakaro/releases)
@@ -28,7 +29,8 @@ GNOME. It is an independent project, not affiliated with or endorsed by the Guak
 - **Tabs and split panes**, restored the next time you open it.
 - **Works on every space**, with adjustable size, position and monitor.
 - **Mac shortcuts**: <kbd>⌘T</kbd>, <kbd>⌘D</kbd>, <kbd>⌘W</kbd>, <kbd>⌘C</kbd>, <kbd>⌘V</kbd>…
-- **Your style**: dozens of color palettes, transparency, background image and fonts.
+- **Themes you can read**: [34 modern ones](#themes), such as Tokyo Night, Catppuccin or Rose Pine,
+  with a live preview. Transparency, background image and fonts too.
 - **Follows the dark mode** of the system.
 - **Projects**: open the tabs, panes and commands of a repository with [`guakaro .`](#projects).
 - **Scriptable** from the command line.
@@ -126,6 +128,27 @@ also turn it off in the preferences, under **Main Window**.
 
 With a background image, the transparency setting controls how much of the image is visible. Remove
 the image to see the desktop through the terminal.
+
+## Themes
+
+Choose one in **Preferences → Appearance**. The terminal changes while you move through the list, and
+<kbd>Esc</kbd> goes back to the one you had. You can then change any of its colors.
+
+| Collection | Themes |
+| --- | --- |
+| Cool | Catppuccin Macchiato and Mocha, Duskfox, Iceberg Dark, Kanagawa Wave, Night Owl, Nightfox, Poimandres, Rose Pine, Rose Pine Moon, Tokyo Night, Tokyo Night Storm |
+| Neutral | Ayu Dark, Carbonfox, GitHub Dark, GitHub Dark Dimmed, Horizon, Moonfly, One Dark Pro, Snazzy |
+| Natural | Everblush, Everforest Dark, Flexoki Dark, Gruvbox Material, Terafox |
+| Light | Catppuccin Latte, Flexoki Light, GitHub Light, Gruvbox Light, Iceberg Light, Kanagawa Lotus, One Half Light, Rose Pine Dawn, Tokyo Night Day |
+
+They are not there just for their looks. The tests check that the text has enough contrast, that every
+color can be read, and that red and green are different enough to tell an error from a success. The
+palettes of Guake are also there, under **Classic**.
+
+From the command line: `guakaro --change-palette "Tokyo Night"`.
+
+The colors come from [iTerm2 Color Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes), and
+each theme belongs to its author.
 
 ## Projects
 
