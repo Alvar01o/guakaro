@@ -62,13 +62,15 @@ def test_record_what_can_be_read(terminal, record):  # noqa: F811
     assert wait_for(lambda: "\ncleared\n" in path.read_text())
     terminal.feed_child(b"seq 1 3000\n")
     assert wait_for(lambda: "\n3000\n" in path.read_text())
-    terminal.feed_child(b"exit\n")
+    # What is written just before the end is also saved
+    terminal.feed_child(b"echo la''st; exit\n")
     assert wait_for(lambda: session.closed)
     text = path.read_text()
     assert text.startswith("> printf")
     assert "\n100%\nred ñ 日本 😀\nok" in text
     assert "\n".join(str(number) for number in range(1, 3001)) in text
-    assert text.endswith("> exit\nexit\n")
+    # Some shells also write "exit" when they end
+    assert text.removesuffix("exit\n").endswith("> echo la''st; exit\nlast\n")
     assert "notthis" not in text and "hidden" not in text and "\x1b" not in text
 
 
