@@ -33,8 +33,8 @@ else:
 
 log = logging.getLogger(__name__)
 
-DBUS_PATH = "/org/guake3/RemoteControl"
-DBUS_NAME = "org.guake3.RemoteControl"
+DBUS_PATH = "/org/guakaro/RemoteControl"
+DBUS_NAME = "org.guakaro.RemoteControl"
 
 
 class DbusManager(dbus.service.Object):

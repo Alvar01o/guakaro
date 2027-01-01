@@ -304,7 +304,7 @@
             <description>If the guake window is out of focus but open, enabling this will give it back the focus instead of closing the window.</description>
         </key>
         <key name="custom-command-file" type="s">
-            <default>'~/.config/guake/custom_command.json'</default>
+            <default>'~/.config/guakaro/custom_command.json'</default>
             <summary>Path to the default custom command json file.</summary>
             <description>Path to the default custom command json file. If is blank or the json file is not in a proper format the terminal context menu will be built without custom commands. If the file is a valid json with recognized structure theterminak context menu will be built with the commands read inside.</description>
         </key>

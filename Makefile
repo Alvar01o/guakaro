@@ -23,12 +23,13 @@ AUTOSTART_FOLDER:=~/.config/autostart
 
 DEV_DATA_DIR:=$(DATA_DIR)
 
-SHARE_DIR:=$(datadir)/guake
-GUAKE_THEME_DIR:=$(SHARE_DIR)/guake
+SHARE_DIR:=$(datadir)/guakaro
+GUAKE_THEME_DIR:=$(SHARE_DIR)/theme
 LOGIN_DESTOP_PATH = $(SHARE_DIR)
 IMAGE_DIR:=$(SHARE_DIR)/pixmaps
 GLADE_DIR:=$(SHARE_DIR)
-SCHEMA_DIR:=$(gsettingsschemadir)
+# Own folder: the schema is called "guake", like the one of Guake
+SCHEMA_DIR:=$(SHARE_DIR)/schemas
 
 SLUG:=fragment_name
 
@@ -38,7 +39,7 @@ default: prepare-install
 prepare-install: generate-desktop generate-paths generate-mo compile-glib-schemas-dev
 
 reset:
-	dconf reset -f /org/guake/
+	rm -f $${XDG_CONFIG_HOME:-$$HOME/.config}/guakaro/settings.ini
 
 
 all: clean dev style checks dists test docs
@@ -57,7 +58,7 @@ macos-build: generate-paths
 	$(MACOS_PYTHON) -m guake.macos.settings
 	@for f in po/*.po; do \
 		d="guake/po/$$(basename "$$f" .po)/LC_MESSAGES"; \
-		mkdir -p "$$d" && msgfmt "$$f" -o "$$d/guake.mo" || exit 1; \
+		mkdir -p "$$d" && msgfmt "$$f" -o "$$d/guakaro.mo" || exit 1; \
 	done
 
 macos-run:
@@ -132,18 +133,18 @@ install-locale:
 	for f in $$(find po -iname "*.mo"); do \
 		l="$${f%%.*}"; \
 		lb=$$(basename $$l); \
-		install -Dm644 "$$f" "$(DESTDIR)$(localedir)/$$lb/LC_MESSAGES/guake.mo"; \
+		install -Dm644 "$$f" "$(DESTDIR)$(localedir)/$$lb/LC_MESSAGES/guakaro.mo"; \
 	done;
 
 install-dev-locale:
 	for f in $$(find po -iname "*.mo"); do \
 		l="$${f%%.*}"; \
 		lb=$$(basename $$l); \
-		install -Dm644 "$$f" "guake/po/$$lb/LC_MESSAGES/guake.mo"; \
+		install -Dm644 "$$f" "guake/po/$$lb/LC_MESSAGES/guakaro.mo"; \
 	done;
 
 uninstall-locale:
-	find $(DESTDIR)$(localedir)/ -name "guake.mo" -exec rm -f "{}" + || :
+	find $(DESTDIR)$(localedir)/ -name "guakaro.mo" -exec rm -f "{}" + || :
 	# prune two levels of empty locale/ subdirs
 	find "$(DESTDIR)$(localedir)" -type d -a -empty -exec rmdir "{}" + || :
 	find "$(DESTDIR)$(localedir)" -type d -a -empty -exec rmdir "{}" + || :
@@ -153,17 +154,17 @@ uninstall-dev-locale:
 
 install-schemas:
 	install -dm755                                       "$(DESTDIR)$(datadir)/applications"
-	install -Dm644 "$(DEV_DATA_DIR)/guake.desktop"       "$(DESTDIR)$(datadir)/applications/"
-	install -Dm644 "$(DEV_DATA_DIR)/guake-prefs.desktop" "$(DESTDIR)$(datadir)/applications/"
+	install -Dm644 "$(DEV_DATA_DIR)/guakaro.desktop"       "$(DESTDIR)$(datadir)/applications/"
+	install -Dm644 "$(DEV_DATA_DIR)/guakaro-prefs.desktop" "$(DESTDIR)$(datadir)/applications/"
 	install -dm755                                       "$(DESTDIR)$(datadir)/metainfo/"
-	install -Dm644 "$(DEV_DATA_DIR)/guake.desktop.metainfo.xml"  "$(DESTDIR)$(datadir)/metainfo/"
+	install -Dm644 "$(DEV_DATA_DIR)/guakaro.desktop.metainfo.xml"  "$(DESTDIR)$(datadir)/metainfo/"
 	install -dm755                                 "$(DESTDIR)$(IMAGE_DIR)"
 	install -Dm644 "$(DEV_DATA_DIR)"/pixmaps/*.png "$(DESTDIR)$(IMAGE_DIR)/"
 	install -Dm644 "$(DEV_DATA_DIR)"/pixmaps/*.svg "$(DESTDIR)$(IMAGE_DIR)/"
 	install -dm755                                     "$(DESTDIR)$(PREFIX)/share/pixmaps"
-	install -Dm644 "$(DEV_DATA_DIR)/pixmaps/guake.png" "$(DESTDIR)$(PREFIX)/share/pixmaps/"
+	install -Dm644 "$(DEV_DATA_DIR)/pixmaps/guake.png" "$(DESTDIR)$(PREFIX)/share/pixmaps/guakaro.png"
 	install -dm755                                           "$(DESTDIR)$(SHARE_DIR)"
-	install -Dm644 "$(DEV_DATA_DIR)/autostart-guake.desktop" "$(DESTDIR)$(SHARE_DIR)/"
+	install -Dm644 "$(DEV_DATA_DIR)/autostart-guakaro.desktop" "$(DESTDIR)$(SHARE_DIR)/"
 	install -dm755                           "$(DESTDIR)$(GLADE_DIR)"
 	install -Dm644 "$(DEV_DATA_DIR)"/*.glade "$(DESTDIR)$(GLADE_DIR)/"
 	install -dm755                                         "$(DESTDIR)$(SCHEMA_DIR)"
@@ -171,23 +172,22 @@ install-schemas:
 	if [ $(COMPILE_SCHEMA) = 1 ]; then glib-compile-schemas $(DESTDIR)$(SCHEMA_DIR); fi
 
 uninstall-system: uninstall-schemas uninstall-locale
+	# The Python package is still called "guake", like the one of Guake: it is not removed here
 	$(SHELL) -c $(PYTHON_SITEDIRS_FOR_PREFIX) \
 		| while read sitedir; do \
-			echo "rm -rf $(DESTDIR)$$sitedir/{guake,guake-*.egg-info}"; \
-			rm -rf $(DESTDIR)$$sitedir/guake; \
-			rm -rf $(DESTDIR)$$sitedir/guake-*.egg-info; \
+			echo "rm -rf $(DESTDIR)$$sitedir/guakaro-*.egg-info"; \
+			rm -rf $(DESTDIR)$$sitedir/guakaro-*.egg-info; \
 		done
-	rm -f "$(DESTDIR)$(bindir)/guake"
-	rm -f "$(DESTDIR)$(bindir)/guake-prefs"
-	rm -f "$(DESTDIR)$(bindir)/guake-toggle"
+	rm -f "$(DESTDIR)$(bindir)/guakaro"
+	rm -f "$(DESTDIR)$(bindir)/guakaro-toggle"
 
 purge-system: uninstall-system reset
 
 uninstall-schemas:
-	rm -f "$(DESTDIR)$(datadir)/applications/guake.desktop"
-	rm -f "$(DESTDIR)$(datadir)/applications/guake-prefs.desktop"
-	rm -f "$(DESTDIR)$(datadir)/metainfo/guake.desktop.metainfo.xml"
-	rm -f "$(DESTDIR)$(datadir)/pixmaps/guake.png"
+	rm -f "$(DESTDIR)$(datadir)/applications/guakaro.desktop"
+	rm -f "$(DESTDIR)$(datadir)/applications/guakaro-prefs.desktop"
+	rm -f "$(DESTDIR)$(datadir)/metainfo/guakaro.desktop.metainfo.xml"
+	rm -f "$(DESTDIR)$(datadir)/pixmaps/guakaro.png"
 	rm -fr "$(DESTDIR)$(IMAGE_DIR)"
 	rm -fr "$(DESTDIR)$(SHARE_DIR)"
 	rm -f "$(DESTDIR)$(SCHEMA_DIR)/org.guake.gschema.xml"
@@ -273,11 +273,11 @@ test-pip-install-sdist: clean-pip-install-local generate-paths sdist
 	@echo "Testing installation by pip (will install on ~/.local)"
 	pip install --upgrade -vvv --user $(shell ls -1 dist/*.tar.gz | sort | head -n 1)
 	ls -la ~/.local/share/guake
-	~/.local/bin/guake
+	~/.local/bin/guakaro
 
 clean-pip-install-local:
 	@rm -rfv ~/.local/guake
-	@rm -rfv ~/.local/bin/guake
+	@rm -rfv ~/.local/bin/guakaro
 	@rm -rfv ~/.local/lib/python3.*/site-packages/guake
 	@rm -rfv ~/.local/share/guake
 
@@ -285,7 +285,7 @@ test-pip-install-wheel: clean-pip-install-local generate-paths wheel
 	@echo "Testing installation by pip (will install on ~/.local)"
 	pip install --upgrade -vvv --user $(shell ls -1 dist/*.whl | sort | head -n 1)
 	ls -la ~/.local/share/guake
-	~/.local/bin/guake -v
+	~/.local/bin/guakaro -v
 
 sct: style check update-po requirements test
 
@@ -353,7 +353,7 @@ clean: clean-ln-venv rm-dists clean-docs clean-po clean-schemas clean-py clean-p
 clean-py:
 	@pipenv --rm ; true
 	@find . -name "*.pyc" -exec rm -f {} \;
-	@rm -f $(DEV_DATA_DIR)/guake-prefs.desktop $(DEV_DATA_DIR)/guake.desktop
+	@rm -f $(DEV_DATA_DIR)/guakaro-prefs.desktop $(DEV_DATA_DIR)/guakaro.desktop
 	@rm -rf .eggs *.egg-info po/*.pot
 
 clean-paths:
@@ -399,16 +399,16 @@ generate-mo:
 
 generate-desktop:
 	@echo "generating desktop files"
-	@msgfmt --desktop --template=$(DEV_DATA_DIR)/guake.template.desktop \
+	@msgfmt --desktop --template=$(DEV_DATA_DIR)/guakaro.template.desktop \
 		   -d po \
-		   -o $(DEV_DATA_DIR)/guake.desktop || ( \
+		   -o $(DEV_DATA_DIR)/guakaro.desktop || ( \
 			   	echo "Skipping .desktop files, is your gettext version < 0.19.1?" && \
-				cp $(DEV_DATA_DIR)/guake.template.desktop $(DEV_DATA_DIR)/guake.desktop)
-	@msgfmt --desktop --template=$(DEV_DATA_DIR)/guake-prefs.template.desktop \
+				cp $(DEV_DATA_DIR)/guakaro.template.desktop $(DEV_DATA_DIR)/guakaro.desktop)
+	@msgfmt --desktop --template=$(DEV_DATA_DIR)/guakaro-prefs.template.desktop \
 		   -d po \
-		   -o $(DEV_DATA_DIR)/guake-prefs.desktop || ( \
+		   -o $(DEV_DATA_DIR)/guakaro-prefs.desktop || ( \
 			   	echo "Skipping .desktop files, is your gettext version < 0.19.1?" && \
-				cp $(DEV_DATA_DIR)/guake-prefs.template.desktop $(DEV_DATA_DIR)/guake-prefs.desktop)
+				cp $(DEV_DATA_DIR)/guakaro-prefs.template.desktop $(DEV_DATA_DIR)/guakaro-prefs.desktop)
 
 generate-paths:
 	@echo "Generating path.py..."

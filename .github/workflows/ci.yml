@@ -31,7 +31,7 @@ jobs:
       - run: make macos-dev
       - run: make macos-test
       - run: make macos-app
-      - run: .venv/bin/guake --version
+      - run: .venv/bin/guakaro --version
 
   linux:
     # Guakaro is for macOS, but the Linux code must keep working to merge updates from Guake

@@ -23,7 +23,6 @@ import enum
 import logging
 import os
 import re
-import subprocess
 import time
 import yaml
 
@@ -46,10 +45,10 @@ from guake.globals import ALIGN_TOP
 from guake.globals import CUSTOM_ENGINE
 from guake.globals import ENGINES
 from guake.macos import IS_MACOS
+from guake.macos import settings as macos_settings
 
 if IS_MACOS:
     from guake.macos import process
-    from guake.macos import settings as macos_settings
     from guake.macos.hotkeys import current_time_ms
 
 try:
@@ -109,24 +108,11 @@ def save_tabs_when_changed(func):
 
 
 def save_preferences(filename):
-    if IS_MACOS:
-        macos_settings.save_preferences(filename)
-        return
-    # XXX: Hardcode?
-    prefs = subprocess.check_output(["dconf", "dump", "/org/guake/"])
-    with open(filename, "wb") as f:
-        f.write(prefs)
+    macos_settings.save_preferences(filename)
 
 
 def restore_preferences(filename):
-    if IS_MACOS:
-        macos_settings.restore_preferences(filename)
-        return
-    # XXX: Hardcode?
-    with open(filename, "rb") as f:
-        prefs = f.read()
-    with subprocess.Popen(["dconf", "load", "/org/guake/"], stdin=subprocess.PIPE) as p:
-        p.communicate(input=prefs)
+    macos_settings.restore_preferences(filename)
 
 
 class FileManager:

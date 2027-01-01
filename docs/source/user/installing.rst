@@ -13,7 +13,7 @@ For GNOME:
 2. Go to Devices -> Keyboard
 3. Scroll in the list of the keyboard shorcuts all way down to Custom Shortcuts
 4. Press + to add a custom shortcut
-5. In the Add Custom Shortcut dialog type guake-toggle for command
+5. In the Add Custom Shortcut dialog type guakaro-toggle for command
 6. Enter the name and specify a shortcut, then press Add
 
 Always prefer using your package manager to install guake.

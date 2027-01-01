@@ -39,7 +39,11 @@ from guake.macos import IS_MACOS
 if IS_MACOS:
     from guake.macos.i18n import gettext
 else:
-    from locale import gettext
+    from locale import gettext as _gettext
+
+    from guake.naming import translate
+
+    gettext = translate(_gettext)
 
 builtins.__dict__["_"] = gettext
 
@@ -127,7 +131,7 @@ def main():
         setup_environment()
 
     # do not use version keywords here, pbr might be slow to find the version of Guake module
-    parser = ArgumentParser(prog="guakaro" if IS_MACOS else None)
+    parser = ArgumentParser(prog="guakaro")
     parser.add_argument(
         "path",
         nargs="?",

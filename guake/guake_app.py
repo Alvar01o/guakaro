@@ -1581,10 +1581,7 @@ class Guake(SimpleGladeApp):
         pass
 
     def get_xdg_config_directory(self):
-        if IS_MACOS:
-            return macos_config_dir()
-        xdg_config_home = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-        return Path(xdg_config_home, "guake").expanduser()
+        return macos_config_dir()
 
     def save_tabs(self, filename="session.json"):
         config = {

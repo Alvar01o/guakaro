@@ -1,22 +1,21 @@
 # Guakaro on Linux: plan
 
-Status: not started. The Linux code of Guake is still in this repository and its tests pass on Ubuntu
-in every pull request, but Guakaro has never been opened in a real Linux desktop.
+Status: step 1 is done and Guakaro has been tried on Ubuntu with GNOME on X11 (see step 2). The
+packaging (`make install`, `.deb`...) has not been tried.
 
 The goal is a test version that can be installed next to Guake, without touching its settings, its
 tabs or its shortcut. Packages come later.
 
-## Before running anything
+## Next to Guake
 
-Until step 1 is done, the code uses the same names as Guake. On a computer with Guake:
+Guakaro uses its own names, so it does not mix with a Guake that is installed:
 
-- `guake` talks to the Guake that is already open, through D-Bus.
-- Opening the app changes the settings of the real Guake, in `/org/guake/` in dconf, and its saved
-  tabs in `~/.config/guake`.
-- `make reset` deletes the settings of the real Guake, and `make install` replaces its files. Do not
-  run them.
-
-The tests can be run, with their own display, bus and settings in memory, as below.
+- Settings in `~/.config/guakaro/settings.ini`, not in dconf. Tabs and commands in `~/.config/guakaro`.
+- Recordings in `~/.local/share/guakaro/recordings`.
+- D-Bus name `org.guakaro.RemoteControl`. Commands `guakaro` and `guakaro-toggle`.
+- Installed files in `share/guakaro` (own schema folder, `guakaro.desktop`, `guakaro.mo`).
+- The Python package is still called `guake`, to keep the merges with Guake easy. Because of that,
+  do not install it in the system: use a virtual environment with `pip install --editable .`.
 
 ## Set up on Ubuntu
 
@@ -31,28 +30,30 @@ sudo apt-get install --no-install-recommends \
 /usr/bin/python3 -m venv --system-site-packages .venv
 .venv/bin/pip install colorlog pytest pytest-mock pyfakefs black==24.10.0 flake8==7.1.1
 make generate-paths compile-glib-schemas-dev
-.venv/bin/pip install --editable .
+.venv/bin/pip install --editable . --config-settings editable_mode=compat
 GSETTINGS_BACKEND=memory XDG_CONFIG_HOME=$(mktemp -d) \
     xvfb-run -a dbus-run-session -- .venv/bin/python -m pytest guake
 ```
 
+### If Guake is installed
+
+The virtual environment sees the packages of the system. Without `editable_mode=compat`, `import guake`
+finds the package of the installed Guake before this one, and `guakaro` would run Guake: its commands
+would reach the Guake that is open (it happened while testing, and `--quit` closed it). Check with
+`.venv/bin/python -c "import guake; print(guake.__file__)"` from another folder.
+
+To try it, use its own D-Bus session, so that nothing can reach the real Guake:
+`dbus-run-session -- bash -c '.venv/bin/guakaro & sleep 5; .venv/bin/guakaro --show'`.
+
 ## Steps
 
-### 1. Its own identity
+### 1. Its own identity (done)
 
-| What | Now, on Linux | Where |
-| --- | --- | --- |
-| Settings | `/org/guake/`, schema `guake` | `guake/data/org.guake.gschema.xml`, `guake/settings.py`, `guake/utils.py` |
-| Saved tabs and commands | `~/.config/guake` | `get_xdg_config_directory` in `guake/guake_app.py`, `custom-command-file` in the schema |
-| Recordings | `~/.local/share/guake/recordings` | `folder` in `guake/recordings.py` |
-| D-Bus | `org.guake3.RemoteControl` | `guake/dbusiface.py`, `guake/guake_toggle.py` |
-| Command | `guake`, `guake-toggle` | `setup.cfg` |
-| Name and icon | Guake | `guake/macos/branding.py` does it for the Mac |
-| Installed files | `share/guake`, desktop files | `Makefile`, `guake/paths.py.in` |
+Done: settings, saved tabs and commands, recordings, D-Bus, commands, name in the interface (`guake/naming.py`,
+used on both systems), icon and desktop files, installed files.
 
-One option for the settings is to use on Linux what the Mac already has: a file in
-`~/.config/guakaro` (`guake/macos/settings.py`). It does not need dconf nor installed schemas. Check
-first which parts of that module are only for macOS.
+Left: the Python package, the metainfo texts and the translations of the `.desktop` files still say Guake.
+The settings use the key file of the Mac (`guake/macos/settings.py`), which works the same on Linux.
 
 ### 2. Try it in a real desktop
 
