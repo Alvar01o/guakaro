@@ -1,12 +1,13 @@
 <img src="docs/images/logo.png" width="112" alt="A cat whose tail is a terminal prompt">
 
-# Guakaro: drop-down terminal for Mac
+# Guakaro: drop-down terminal for Mac and Linux
 
-**A Quake-style drop-down terminal for macOS, ported from Guake.** Press a key and your terminal slides
+**A Quake-style drop-down terminal for macOS, ported from Guake, with a test version for Linux.** Press a key and your terminal slides
 in over whatever you are doing. Press it again and you are back in the app you came from.
 
 [Website](https://alvar01o.github.io/guakaro/) ·
 [Install](#install) ·
+[Linux](#linux) ·
 [Shortcuts](#shortcuts) ·
 [Themes](#themes) ·
 [Projects](#projects) ·
@@ -17,10 +18,13 @@ in over whatever you are doing. Press it again and you are back in the app you c
 
 [Guake](https://github.com/Guake/guake), the drop-down terminal for GNOME, has no version for the Mac.
 Guakaro is [Guake for Mac](https://alvar01o.github.io/guakaro/guake-for-mac.html): an independent
-port, not affiliated with or endorsed by the Guake team.
+port, not affiliated with or endorsed by the Guake team. It also runs on Linux, next to Guake
+without touching it (see [Linux](#linux)).
 
 > [!NOTE]
-> This is an early version. It has only been tested on macOS 26 with Apple Silicon.
+> This is an early version. On the Mac it has only been tested on macOS 26 with Apple Silicon. The
+> Linux version is a test version: it has been tried on Ubuntu with GNOME on X11 and has no package
+> yet.
 
 ## Features
 
@@ -45,7 +49,7 @@ port, not affiliated with or endorsed by the Guake team.
 
 ![The appearance preferences](docs/images/preferences.png)
 
-## Requirements
+## Requirements on the Mac
 
 | | |
 | --- | --- |
@@ -92,6 +96,19 @@ if you do not want them.
 ### From the source code
 
 See the [contributing guide](CONTRIBUTING.md#set-up-the-project).
+
+## Linux
+
+This is a test version, so there is no package (`.deb`, AUR or Flatpak) yet. It needs GTK 3, VTE,
+PyGObject and Keybinder, which are the same packages as Guake.
+
+Guakaro uses its own names, so it can be installed next to Guake: the commands are `guakaro` and
+`guakaro-toggle`, the settings are in `~/.config/guakaro/settings.ini` (not in dconf) and the D-Bus
+name is `org.guakaro.RemoteControl`. Do not install it in the system, use a virtual environment.
+[docs/linux.md](docs/linux.md) has the packages for Ubuntu, the commands and what has been tried.
+
+The global shortcut works on X11. On Wayland it has to be set in the desktop, with
+`guakaro-toggle` as the command, and it has not been tested yet.
 
 ## Shortcuts
 
@@ -254,13 +271,14 @@ are still there, and `guakaro .` runs their commands again.
 - It has not been tested with several monitors.
 - Separate tabs for each space are not available.
 - Notifications are shown on behalf of Script Editor.
-- It is only meant for macOS. Use [Guake](https://github.com/Guake/guake) on Linux.
+- The Linux version is a test version: only tried on Ubuntu with GNOME on X11, with no package and
+  no tests on Wayland. [Guake](https://github.com/Guake/guake) is still the safe choice there.
 
 ## Contributing
 
-Contributions are open: bug reports, ideas, tests on other Macs, documentation and code. Start with
-the [contributing guide](CONTRIBUTING.md). [docs/macos.md](docs/macos.md) explains how the port
-works.
+Contributions are open: bug reports, ideas, tests on other Macs and Linux desktops, documentation and code. Start with
+the [contributing guide](CONTRIBUTING.md). [docs/macos.md](docs/macos.md) and [docs/linux.md](docs/linux.md) explain how the
+ports work.
 
 Please report problems with Guakaro [here](https://github.com/Alvar01o/guakaro/issues), not to the
 Guake project.
