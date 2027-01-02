@@ -27,6 +27,11 @@ from guake.boxes import RootTerminalBox
 
 
 class FocusMover:
+    """Move the focus to the terminal next to the current one.
+
+    Each method returns whether there was a terminal to go to. The shortcuts use it to give the key
+    to the shell when there is not, so that Ctrl+Left and Ctrl+Right still jump over words.
+    """
 
     THRESHOLD = 10
     BORDER_THICKNESS = 2
@@ -35,59 +40,46 @@ class FocusMover:
         self.window = window
 
     def move_right(self, terminal):
-        window_width, window_height = self.window.get_size()
+        window_width, _ = self.window.get_size()
         tx, ty, tw, th = self.list_allocation(terminal)
-
         if tx + tw == window_width:
-            return
-
-        search_x = tx + tw + FocusMover.THRESHOLD
-        search_y = ty + (th / 2) - FocusMover.BORDER_THICKNESS
-        for term in terminal.get_parent().get_root_box().iter_terminals():
-            sx, sy, sw, sh = self.list_allocation(term)
-            if sx <= search_x <= sx + sw and sy <= search_y <= sy + sh:
-                term.grab_focus()
+            return False
+        return self._focus_at(
+            terminal, tx + tw + FocusMover.THRESHOLD, ty + th / 2 - FocusMover.BORDER_THICKNESS
+        )
 
     def move_left(self, terminal):
-        window_width, window_height = self.window.get_size()
-        tx, ty, tw, th = self.list_allocation(terminal)
-
+        tx, ty, _, th = self.list_allocation(terminal)
         if tx == 0:
-            return
-
-        search_x = tx - FocusMover.THRESHOLD
-        search_y = ty + (th / 2) - FocusMover.BORDER_THICKNESS
-        for term in terminal.get_parent().get_root_box().iter_terminals():
-            sx, sy, sw, sh = self.list_allocation(term)
-            if sx <= search_x <= sx + sw and sy <= search_y <= sy + sh:
-                term.grab_focus()
+            return False
+        return self._focus_at(
+            terminal, tx - FocusMover.THRESHOLD, ty + th / 2 - FocusMover.BORDER_THICKNESS
+        )
 
     def move_up(self, terminal):
-        window_width, window_height = self.window.get_size()
-        tx, ty, tw, th = self.list_allocation(terminal)
+        tx, ty, tw, _ = self.list_allocation(terminal)
         if ty == 0:
-            return
-
-        search_x = tx + (tw / 2) - FocusMover.BORDER_THICKNESS
-        search_y = ty - FocusMover.THRESHOLD
-        for term in terminal.get_parent().get_root_box().iter_terminals():
-            sx, sy, sw, sh = self.list_allocation(term)
-            if sx <= search_x <= sx + sw and sy <= search_y <= sy + sh:
-                term.grab_focus()
+            return False
+        return self._focus_at(
+            terminal, tx + tw / 2 - FocusMover.BORDER_THICKNESS, ty - FocusMover.THRESHOLD
+        )
 
     def move_down(self, terminal):
-        window_width, window_height = self.window.get_size()
+        _, window_height = self.window.get_size()
         tx, ty, tw, th = self.list_allocation(terminal)
-
         if ty + th == window_height:
-            return
+            return False
+        return self._focus_at(
+            terminal, tx + tw / 2 - FocusMover.BORDER_THICKNESS, ty + th + FocusMover.THRESHOLD
+        )
 
-        search_x = tx + (tw / 2) - FocusMover.BORDER_THICKNESS
-        search_y = ty + th + FocusMover.THRESHOLD
+    def _focus_at(self, terminal, search_x, search_y):
         for term in terminal.get_parent().get_root_box().iter_terminals():
             sx, sy, sw, sh = self.list_allocation(term)
             if sx <= search_x <= sx + sw and sy <= search_y <= sy + sh:
                 term.grab_focus()
+                return True
+        return False
 
     def list_allocation(self, terminal):
         terminal_rect = terminal.get_parent().get_allocation()

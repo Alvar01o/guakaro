@@ -35,6 +35,14 @@ GSETTINGS_BACKEND=memory XDG_CONFIG_HOME=$(mktemp -d) \
     xvfb-run -a dbus-run-session -- .venv/bin/python -m pytest guake
 ```
 
+### Moving between splits
+
+<kbd>Ctrl</kbd>+arrows move the focus to the terminal next to the current one, also up and down. If
+there is nothing in that direction the key goes to the shell, so that <kbd>Ctrl</kbd>+<kbd>←</kbd> and
+<kbd>Ctrl</kbd>+<kbd>→</kbd> still jump over words in a tab without splits. The shortcuts
+(`focus-terminal-*`) can be changed in the preferences. On the Mac they stay at <kbd>⌃⌥</kbd>+arrows,
+because <kbd>⌃</kbd>+arrows belong to Mission Control.
+
 ### If Guake is installed
 
 The virtual environment sees the packages of the system. Without `editable_mode=compat`, `import guake`

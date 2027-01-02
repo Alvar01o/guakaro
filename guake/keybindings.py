@@ -128,7 +128,6 @@ class Keybindings:
                     lambda *args: FocusMover(self.guake.window).move_up(
                         self.guake.get_notebook().get_current_terminal()
                     )
-                    or True
                 ),
             ),
             (
@@ -137,7 +136,6 @@ class Keybindings:
                     lambda *args: FocusMover(self.guake.window).move_down(
                         self.guake.get_notebook().get_current_terminal()
                     )
-                    or True
                 ),
             ),
             (
@@ -146,7 +144,6 @@ class Keybindings:
                     lambda *args: FocusMover(self.guake.window).move_right(
                         self.guake.get_notebook().get_current_terminal()
                     )
-                    or True
                 ),
             ),
             (
@@ -155,7 +152,6 @@ class Keybindings:
                     lambda *args: FocusMover(self.guake.window).move_left(
                         self.guake.get_notebook().get_current_terminal()
                     )
-                    or True
                 ),
             ),
             (

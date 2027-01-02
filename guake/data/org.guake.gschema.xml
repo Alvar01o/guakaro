@@ -686,22 +686,22 @@
             <description>Close the currently focused terminal.</description>
         </key>
         <key name="focus-terminal-up" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Up'</default>
+            <default>'&lt;Control&gt;Up'</default>
             <summary>Focus terminal above.</summary>
             <description>Focus terminal above.</description>
         </key>
         <key name="focus-terminal-down" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Down'</default>
+            <default>'&lt;Control&gt;Down'</default>
             <summary>Focus terminal below.</summary>
             <description>Focus terminal below.</description>
         </key>
         <key name="focus-terminal-right" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Right'</default>
+            <default>'&lt;Control&gt;Right'</default>
             <summary>Focus terminal on the right.</summary>
             <description>Focus terminal on the right.</description>
         </key>
         <key name="focus-terminal-left" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Left'</default>
+            <default>'&lt;Control&gt;Left'</default>
             <summary>Focus terminal on the left.</summary>
             <description>Focus terminal on the left.</description>
         </key>
