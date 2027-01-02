@@ -103,6 +103,16 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
       <div><h3>Scriptable</h3><p>Open tabs, split panes and run commands from your own scripts.</p></div>
     </div>
   </div></section>
+  <section id="linux-extras"><div class="wrap">
+    <h2>On Linux, a few things more</h2>
+    <p>They are in the Linux version first, and will come to the Mac later.</p>
+    <div class="grid">
+      <div><h3>Knows where you are connected</h3><p>A bar shows the AWS profile, the Kubernetes context, the git branch with its last commit and the SSH host of each terminal. Production gets a red line, so you do not run a command in the wrong cluster. It only reads local files and never runs <code>aws</code> or <code>kubectl</code>.</p></div>
+      <div><h3>Keeps the command in sight</h3><p>Scroll up in the output of <code>terraform plan</code> or a deploy, and a strip over the panel still says which command is running and for how long.</p></div>
+      <div><h3>Move between panes</h3><p>Ctrl and the arrows go to the pane next to you. With no pane there, the key goes to the shell as always.</p></div>
+      <div><h3>Your own prompt, only here</h3><p>Choose a short colored prompt for Guakaro without editing <code>.bashrc</code>. The other terminals of the system are not changed.</p></div>
+    </div>
+  </div></section>
   <section id="install"><div class="wrap two">
     <div>
       <h2>Install</h2>
@@ -110,8 +120,11 @@ footer { padding: 32px 0 48px; font-size: 15px; color: var(--muted); }
 guakaro</pre>
       <p>The first time, choose the shortcut you like. By default it is <kbd>F12</kbd>, or <kbd>fn</kbd> + <kbd>F12</kbd> on most Mac keyboards.</p>
       <p>To update it, run <code>brew upgrade guakaro</code>, quit it with <kbd>⌘Q</kbd> and open it again.</p>
-      <h3>Linux (test version)</h3>
-      <p>There is no package yet. It can be installed next to Guake, with its own commands (<code>guakaro</code>) and settings, from a virtual environment. <a href="https://github.com/Alvar01o/guakaro/blob/linux/docs/linux.md">Steps for Ubuntu</a></p>
+      <h3 id="linux">Linux (test version)</h3>
+      <p>Download the <a href="https://github.com/Alvar01o/guakaro/releases/download/linux-v0.6.0/guakaro_0.6.0_all.deb"><code>.deb</code> for Ubuntu 22.04 and 24.04</a> and install it. <code>apt</code> brings what it needs:</p>
+<pre>sudo apt install ./guakaro_0.6.0_all.deb
+guakaro</pre>
+      <p>It installs next to Guake without touching it, with its own commands (<code>guakaro</code>) and settings. <a href="https://github.com/Alvar01o/guakaro/blob/linux/docs/linux.md">More about Linux</a> · <a href="https://github.com/Alvar01o/guakaro/releases?q=linux">All the Linux releases</a></p>
     </div>
     <div>
       <h2>Requirements</h2>
@@ -120,7 +133,7 @@ guakaro</pre>
         <li><a href="https://brew.sh">Homebrew</a></li>
         <li>About 1 GB of disk space</li>
       </ul>
-      <p>On Linux: GTK 3, VTE, PyGObject and Keybinder. It has only been tried on Ubuntu with GNOME on X11, not yet on Wayland.</p>
+      <p>On Linux: Ubuntu 22.04 or 24.04 (or a Debian with GTK 3). It has only been tried with GNOME on X11, not yet on Wayland. The package is unsigned and is not in an apt repository yet.</p>
       <p>This is an early version. See the <a href="https://github.com/Alvar01o/guakaro#known-limitations">known limitations</a>.</p>
     </div>
   </div></section>
