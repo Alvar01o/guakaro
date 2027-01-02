@@ -47,6 +47,7 @@ from gi.repository import Pango
 from gi.repository import Vte
 
 from guake import clipboard_parser
+from guake.prompt import with_prompt
 from guake.command_watcher import CommandWatcher
 from guake.common import clamp
 from guake.dialogs import PasteDialog
@@ -153,6 +154,9 @@ class GuakeTerminal(Vte.Terminal):
         self.ENVV_EXCLUDE_LIST = ["GDK_BACKEND"]
         self.envv = [f"{i}={os.environ[i]}" for i in os.environ if i not in self.ENVV_EXCLUDE_LIST]
         self.envv.append(f"GUAKE_TAB_UUID={self.uuid}")
+        self.envv = with_prompt(
+            self.envv, self.guake.settings.general.get_string("terminal-prompt")
+        )
 
     def setup_drag_and_drop(self):
         self.targets = Gtk.TargetList()

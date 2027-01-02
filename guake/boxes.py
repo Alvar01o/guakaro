@@ -707,6 +707,7 @@ class DualTerminalBox(Gtk.Paned, TerminalHolder):
 # Foreground color applied to a background tab's title when it has unseen
 # activity. Chosen to stay readable on both light and dark tab bars.
 TAB_ACTIVITY_COLOR = "#E8A33D"
+ALERT_COLOR = "#E5484D"
 
 
 class TabLabelEventBox(Gtk.EventBox):
@@ -716,6 +717,7 @@ class TabLabelEventBox(Gtk.EventBox):
         self._text = text
         self._activity = False
         self._color = ""
+        self._alert = False
         self.box = Gtk.Box(homogeneous=Gtk.Orientation.HORIZONTAL, spacing=0, visible=True)
         self.label = Gtk.Label(label=text, visible=True)
         self.close_button = Gtk.Button(
@@ -767,8 +769,16 @@ class TabLabelEventBox(Gtk.EventBox):
     def get_color(self):
         return self._color
 
+    def set_alert(self, alert):
+        """Show a red dot, before the one with a color, for a tab which has production in it."""
+        if alert != self._alert:
+            self._alert = alert
+            self._render()
+
     def _render(self):
         dot = f'<span foreground="{self._color}">●</span> ' if self._color else ""
+        if self._alert:
+            dot = f'<span foreground="{ALERT_COLOR}">●</span> ' + dot
         if self._activity:
             self.label.set_markup(
                 f'{dot}<span foreground="{TAB_ACTIVITY_COLOR}" weight="bold">'

@@ -60,6 +60,25 @@ class GeneralPage(ControlsPage):
             "notify-finished-commands",
             _("If it takes over 10 seconds and you are not looking at it"),
         )
+        if not IS_MACOS:
+            card.add_setting(
+                _("Rounded tabs"),
+                general,
+                "modern-tabs",
+                _("A softer look for the bar with the tabs"),
+            )
+            card.add_setting(
+                _("Show the running command when scrolling up"),
+                general,
+                "sticky-command",
+                _("A strip at the top with the command and its time. Click it to go to the end"),
+            )
+            card.add_setting(
+                _("Show what each terminal is connected to"),
+                general,
+                "context-bar",
+                _("AWS profile, Kubernetes context, git branch and SSH host. Production in red"),
+            )
         card.add_setting(
             _("Ask before pasting several lines"),
             general,
