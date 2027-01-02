@@ -2,6 +2,7 @@
 import os
 import socket
 import subprocess
+import sys
 
 import pytest
 import yaml
@@ -183,7 +184,8 @@ def test_a_broken_git_file_is_ignored(tmp_path):
 
 
 def test_variables_of_a_process_and_of_one_that_does_not_exist():
-    assert context.read_environ(os.getpid()).get("PATH")
+    if sys.platform.startswith("linux"):  # it reads /proc
+        assert context.read_environ(os.getpid()).get("PATH")
     assert context.read_environ(2**22 + 1) == {}
     assert context.read_environ(None) == {}
     assert context.read_arguments(2**22 + 1) == []

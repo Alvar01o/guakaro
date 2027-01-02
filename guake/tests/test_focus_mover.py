@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from guake.macos import IS_MACOS
 from guake.split_utils import FocusMover
 
 WIDTH, HEIGHT = 1000, 600
@@ -95,4 +96,6 @@ def test_the_arrows_with_control_are_the_default_shortcuts():
     schema = source.lookup("guake.keybindings.local", False)
     for direction in ("up", "down", "left", "right"):
         default = schema.get_key(f"focus-terminal-{direction}").get_default_value().get_string()
-        assert default == f"<Control>{direction.capitalize()}"
+        # The Mac keeps its own shortcuts, from its override file
+        expected = "<Primary><Alt>" if IS_MACOS else "<Control>"
+        assert default == f"{expected}{direction.capitalize()}"
