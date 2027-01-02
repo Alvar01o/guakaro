@@ -1,10 +1,50 @@
 # Guakaro on Linux: plan
 
-Status: step 1 is done and Guakaro has been tried on Ubuntu with GNOME on X11 (see step 2). The
-packaging (`make install`, `.deb`...) has not been tried.
+Status: Guakaro has been tried on Ubuntu with GNOME on X11, and there is a `.deb` for Ubuntu 22.04
+and 24.04 (see "Install the package"). There is no apt repository, Flatpak or AUR package yet.
 
 The goal is a test version that can be installed next to Guake, without touching its settings, its
-tabs or its shortcut. Packages come later.
+tabs or its shortcut.
+
+## Install the package
+
+Download `guakaro_VERSION_all.deb` from the
+[releases](https://github.com/Alvar01o/guakaro/releases?q=linux) that are *for Linux*, and:
+
+```sh
+sha256sum -c SHA256SUMS     # optional, the file is in the same release
+sudo apt install ./guakaro_VERSION_all.deb
+guakaro
+```
+
+`apt` installs what it needs. The package has only Python code, so it is the same file for every
+Ubuntu and Debian; it has no signature and there is no apt repository yet, so to update it download
+the new file. To remove it: `sudo apt remove guakaro` (the settings in `~/.config/guakaro` stay).
+
+The files are in `/usr/bin/guakaro*`, `/usr/share/guakaro` and `/usr/lib/guakaro`. The Python package
+is still called `guake`, so it goes in its own folder, `/usr/lib/guakaro`, and the two commands add
+it to the path. That is why it can be installed with the `guake` package of the distribution.
+
+### Build the package
+
+```sh
+sudo apt-get install python3-pip python3-setuptools python3-wheel gettext libglib2.0-bin make dpkg-dev
+scripts/linux/make-deb.sh 0.6.0 dist       # dist/guakaro_0.6.0_all.deb
+```
+
+`scripts/linux/test-deb.sh FILE.deb with-guake` tries it in a clean Ubuntu (run it as root in a
+container, for example `docker run --rm -v "$PWD":/repo:ro -v "$PWD/dist":/deb:ro ubuntu:24.04 sh -c
+'cp -a /repo /tmp/repo && /tmp/repo/scripts/linux/test-deb.sh /deb/*.deb with-guake'`): it installs
+the package next to the `guake` one, checks that Guake does not change, runs the simulations of the
+context bar and of the running command on a virtual display, and removes it.
+
+### Publish a version
+
+The workflow `.github/workflows/linux-deb.yml` does it when a tag `linux-vX.Y.Z` is pushed: it builds
+the `.deb`, tries it in Ubuntu 22.04 and 24.04 and creates a release (not marked as the latest one,
+so it does not replace the one of the Mac) with the file and `SHA256SUMS`. The text of the release is
+`docs/release-notes/linux-X.Y.Z.md`, which has to exist. The tags `linux-v*` do not change the
+version of anything else: `setup.py` only reads the tags `v*`.
 
 ## Next to Guake
 
@@ -15,7 +55,8 @@ Guakaro uses its own names, so it does not mix with a Guake that is installed:
 - D-Bus name `org.guakaro.RemoteControl`. Commands `guakaro` and `guakaro-toggle`.
 - Installed files in `share/guakaro` (own schema folder, `guakaro.desktop`, `guakaro.mo`).
 - The Python package is still called `guake`, to keep the merges with Guake easy. Because of that,
-  do not install it in the system: use a virtual environment with `pip install --editable .`.
+  the `.deb` puts it in `/usr/lib/guakaro`, and from the source code use a virtual environment with
+  `pip install --editable .`, not a system install.
 
 ## Set up on Ubuntu
 

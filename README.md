@@ -23,8 +23,8 @@ without touching it (see [Linux](#linux)).
 
 > [!NOTE]
 > This is an early version. On the Mac it has only been tested on macOS 26 with Apple Silicon. The
-> Linux version is a test version: it has been tried on Ubuntu with GNOME on X11 and has no package
-> yet.
+> Linux version is a test version: it has been tried on Ubuntu with GNOME on X11, and it has a
+> [`.deb` to download](#linux).
 
 ## Features
 
@@ -99,13 +99,35 @@ See the [contributing guide](CONTRIBUTING.md#set-up-the-project).
 
 ## Linux
 
-This is a test version, so there is no package (`.deb`, AUR or Flatpak) yet. It needs GTK 3, VTE,
-PyGObject and Keybinder, which are the same packages as Guake.
+Download the `.deb` from the [releases](https://github.com/Alvar01o/guakaro/releases?q=linux) (the
+ones called *for Linux*) and install it. `apt` brings what it needs (GTK 3, VTE, PyGObject and
+Keybinder, the same packages as Guake):
 
-Guakaro uses its own names, so it can be installed next to Guake: the commands are `guakaro` and
-`guakaro-toggle`, the settings are in `~/.config/guakaro/settings.ini` (not in dconf) and the D-Bus
-name is `org.guakaro.RemoteControl`. Do not install it in the system, use a virtual environment.
-[docs/linux.md](docs/linux.md) has the packages for Ubuntu, the commands and what has been tried.
+```sh
+sudo apt install ./guakaro_0.6.0_all.deb
+guakaro
+```
+
+It is built for Ubuntu 22.04 and 24.04, and tried in both. To remove it: `sudo apt remove guakaro`.
+It is a test version: it has been used on Ubuntu with GNOME on X11, and the package is unsigned and
+is not in an apt repository yet, so it does not update with `apt upgrade`.
+
+Guakaro uses its own names, so it can be installed next to Guake (the package of the distribution is
+not touched): the commands are `guakaro` and `guakaro-toggle`, the settings are in
+`~/.config/guakaro/settings.ini` (not in dconf) and the D-Bus name is `org.guakaro.RemoteControl`.
+To work on the code, use a virtual environment instead; [docs/linux.md](docs/linux.md) has the
+packages, the commands and what has been tried.
+
+On Linux it has a few things more than on the Mac, which the Mac version will get later:
+
+- **What each terminal is connected to.** A bar with the AWS profile, the Kubernetes context, the git
+  branch with the short hash of its last commit and the SSH host, and a red line on the terminal and
+  a red dot on its tab when a name looks like production. It only reads local files and never runs
+  `aws`, `kubectl` or `git`.
+- **The running command.** While a command runs and you scroll up in its output, a strip over the
+  panel shows the command and its time. Click it to go to the end.
+- **Rounded tabs** and a **prompt only for Guakaro** (`terminal-prompt`, without editing `~/.bashrc`).
+- **<kbd>Ctrl</kbd>+arrows** move between split panes.
 
 The global shortcut works on X11. On Wayland it has to be set in the desktop, with
 `guakaro-toggle` as the command, and it has not been tested yet.
@@ -271,8 +293,11 @@ are still there, and `guakaro .` runs their commands again.
 - It has not been tested with several monitors.
 - Separate tabs for each space are not available.
 - Notifications are shown on behalf of Script Editor.
-- The Linux version is a test version: only tried on Ubuntu with GNOME on X11, with no package and
-  no tests on Wayland. [Guake](https://github.com/Guake/guake) is still the safe choice there.
+- The Linux version is a test version: only tried on Ubuntu with GNOME on X11, with an unsigned
+  `.deb` and no apt repository, and no tests on Wayland.
+  [Guake](https://github.com/Guake/guake) is still the safe choice there.
+- The new things of the Linux version (the context bar, the strip of the running command, rounded
+  tabs and the prompt) are not in the Mac version yet.
 
 ## Contributing
 
