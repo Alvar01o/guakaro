@@ -229,11 +229,11 @@ def refresh_user_start(settings):
         autostart_path = os.path.expanduser(AUTOSTART_FOLDER)
         os.makedirs(autostart_path, exist_ok=True)
         shutil.copyfile(
-            os.path.join(LOGIN_DESTOP_PATH, "autostart-guake.desktop"),
-            os.path.join(os.path.expanduser(AUTOSTART_FOLDER), "guake.desktop"),
+            os.path.join(LOGIN_DESTOP_PATH, "autostart-guakaro.desktop"),
+            os.path.join(os.path.expanduser(AUTOSTART_FOLDER), "guakaro.desktop"),
         )
     else:
-        desktop_file = os.path.join(os.path.expanduser(AUTOSTART_FOLDER), "guake.desktop")
+        desktop_file = os.path.join(os.path.expanduser(AUTOSTART_FOLDER), "guakaro.desktop")
         if os.path.exists(desktop_file):
             os.remove(desktop_file)
 
@@ -1501,7 +1501,11 @@ if __name__ == "__main__":
     if IS_MACOS:
         from guake.macos.i18n import gettext
     else:
-        from locale import gettext
+        from locale import gettext as _gettext
+
+        from guake.naming import translate
+
+        gettext = translate(_gettext)
     from guake.globals import bindtextdomain
 
     builtins.__dict__["_"] = gettext

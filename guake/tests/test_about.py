@@ -20,6 +20,8 @@ def test_version_test(dialog):
 
 
 def test_title(dialog):
-    assert dialog.get_widget("aboutdialog").get_title() == (
-        "About Guakaro" if IS_MACOS else "About Guake"
-    )
+    assert dialog.get_widget("aboutdialog").get_title() == "About Guakaro"
+
+
+def test_comments_name_the_system(dialog):
+    assert ("macOS" if IS_MACOS else "Linux") in dialog.get_widget("aboutdialog").get_comments()

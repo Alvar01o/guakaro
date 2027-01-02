@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Guakaro
+Comment=Use the command line in a Quake-like terminal
+TryExec=guakaro
+Exec=guakaro
+Icon=guakaro
+Type=Application
+Categories=GNOME;GTK;System;Utility;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=guakaro
+X-Desktop-File-Install-Version=0.22

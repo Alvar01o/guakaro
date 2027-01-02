@@ -40,7 +40,7 @@ def get_data_files_dir():
         # current "guake" package has been installed in a prefix structure (/usr, /usr/local or
         # ~/.local/)
         loc_dir = os.path.abspath(os.path.join(d, "..", "..", "..", ".."))
-        loc_dir = os.path.join(loc_dir, "share", "guake")
+        loc_dir = os.path.join(loc_dir, "share", "guakaro")
         if os.path.exists(loc_dir):
             return loc_dir
     return d

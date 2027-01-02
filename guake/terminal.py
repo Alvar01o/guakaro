@@ -56,6 +56,7 @@ from guake.globals import TERMINAL_MATCH_TAGS
 from guake.highlighter import Highlighter
 from guake.macos import IS_MACOS
 from guake.output_bridge import OutputBridge
+from guake.prompt import with_prompt
 from guake import recordings
 from guake.recorder import SessionRecorder
 from guake.utils import HidePrevention
@@ -153,6 +154,12 @@ class GuakeTerminal(Vte.Terminal):
         self.ENVV_EXCLUDE_LIST = ["GDK_BACKEND"]
         self.envv = [f"{i}={os.environ[i]}" for i in os.environ if i not in self.ENVV_EXCLUDE_LIST]
         self.envv.append(f"GUAKE_TAB_UUID={self.uuid}")
+        general = self.guake.settings.general
+        self.envv = with_prompt(
+            self.envv,
+            general.get_string("terminal-prompt"),
+            general.get_string("terminal-prompt-color"),
+        )
 
     def setup_drag_and_drop(self):
         self.targets = Gtk.TargetList()

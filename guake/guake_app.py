@@ -51,6 +51,11 @@ from guake import projects
 from guake.command_finder import CommandFinder
 from guake.command_watcher import CommandWatcher
 from guake.command_watcher import SECONDS_BETWEEN_CHECKS
+from guake.context_watcher import ContextWatcher
+from guake.context_watcher import SECONDS_BETWEEN_CHECKS as CONTEXT_SECONDS
+from guake.running_strip import SECONDS_BETWEEN_CHECKS as RUNNING_SECONDS
+from guake.running_strip import RunningStrip
+from guake.tab_style import TabStyle
 from guake.common import gladefile
 from guake.common import pixmapfile
 from guake.dialogs import ProjectCommandsDialog
@@ -248,6 +253,12 @@ class Guake(SimpleGladeApp):
             self.terminal_spawned,
             self.page_deleted,
         )
+        if not IS_MACOS:
+            self.tab_style = TabStyle(self.settings)
+            self.context_watcher = ContextWatcher(self)
+            GLib.timeout_add_seconds(CONTEXT_SECONDS, self.context_watcher.check)
+            self.running_strip = RunningStrip(self)
+            GLib.timeout_add_seconds(RUNNING_SECONDS, self.running_strip.check)
         if IS_MACOS:
             self.resize_handle = ResizeHandle(self)
         self.notebook_manager.connect("notebook-created", self.notebook_created)
@@ -1581,10 +1592,7 @@ class Guake(SimpleGladeApp):
         pass
 
     def get_xdg_config_directory(self):
-        if IS_MACOS:
-            return macos_config_dir()
-        xdg_config_home = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-        return Path(xdg_config_home, "guake").expanduser()
+        return macos_config_dir()
 
     def save_tabs(self, filename="session.json"):
         config = {

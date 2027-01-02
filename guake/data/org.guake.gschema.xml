@@ -304,7 +304,7 @@
             <description>If the guake window is out of focus but open, enabling this will give it back the focus instead of closing the window.</description>
         </key>
         <key name="custom-command-file" type="s">
-            <default>'~/.config/guake/custom_command.json'</default>
+            <default>'~/.config/guakaro/custom_command.json'</default>
             <summary>Path to the default custom command json file.</summary>
             <description>Path to the default custom command json file. If is blank or the json file is not in a proper format the terminal context menu will be built without custom commands. If the file is a valid json with recognized structure theterminak context menu will be built with the commands read inside.</description>
         </key>
@@ -382,6 +382,36 @@
             <default>''</default>
             <summary>Words highlighted in green.</summary>
             <description>Words separated by commas. The ones in lower case match any case.</description>
+        </key>
+        <key name="modern-tabs" type="b">
+            <default>true</default>
+            <summary>Rounded tabs.</summary>
+            <description>Show the tabs as rounded buttons over a soft background, like the bar of the context. With false the tabs look like the ones of the theme of the system.</description>
+        </key>
+        <key name="terminal-prompt" type="s">
+            <default>''</default>
+            <summary>Prompt of the bash terminals of Guakaro.</summary>
+            <description>If not empty, bash terminals opened by Guakaro use this prompt instead of the one of ~/.bashrc. Other terminals of the system are not changed.</description>
+        </key>
+        <key name="terminal-prompt-color" type="s">
+            <default>'92'</default>
+            <summary>Color of the prompt of Guakaro.</summary>
+            <description>ANSI color code of terminal-prompt: 92 bright green, 32 green, 36 cyan, 33 yellow, 35 magenta, 31 red, 37 white.</description>
+        </key>
+        <key name="sticky-command" type="b">
+            <default>true</default>
+            <summary>Show the running command while the output is scrolled up.</summary>
+            <description>A strip at the top says which command is running and for how long when you scroll up in its output. Click it to go back to the end.</description>
+        </key>
+        <key name="context-bar" type="b">
+            <default>true</default>
+            <summary>Show what each terminal is connected to.</summary>
+            <description>Show the AWS profile, the Kubernetes context, the git branch and the SSH host of the terminal, and mark in red the ones whose name looks like production. It only reads local files.</description>
+        </key>
+        <key name="context-production-patterns" type="as">
+            <default>['prod', 'production', 'prd']</default>
+            <summary>Names that are production.</summary>
+            <description>A name with one of these words inside is marked as production. Patterns with * or ? must match the whole name.</description>
         </key>
         <key name="notify-finished-commands" type="b">
             <default>true</default>
@@ -686,22 +716,22 @@
             <description>Close the currently focused terminal.</description>
         </key>
         <key name="focus-terminal-up" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Up'</default>
+            <default>'&lt;Control&gt;Up'</default>
             <summary>Focus terminal above.</summary>
             <description>Focus terminal above.</description>
         </key>
         <key name="focus-terminal-down" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Down'</default>
+            <default>'&lt;Control&gt;Down'</default>
             <summary>Focus terminal below.</summary>
             <description>Focus terminal below.</description>
         </key>
         <key name="focus-terminal-right" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Right'</default>
+            <default>'&lt;Control&gt;Right'</default>
             <summary>Focus terminal on the right.</summary>
             <description>Focus terminal on the right.</description>
         </key>
         <key name="focus-terminal-left" type="s">
-            <default>'&lt;Super&gt;&lt;Shift&gt;Left'</default>
+            <default>'&lt;Control&gt;Left'</default>
             <summary>Focus terminal on the left.</summary>
             <description>Focus terminal on the left.</description>
         </key>

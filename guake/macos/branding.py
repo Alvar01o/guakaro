@@ -3,10 +3,10 @@
 
 from gi.repository import Gtk
 
-from guake.macos.i18n import rename
-
-NAME = "Guakaro"
-WEBSITE = "https://alvar01o.github.io/guakaro/"
+from guake.macos import IS_MACOS
+from guake.naming import NAME
+from guake.naming import WEBSITE
+from guake.naming import rename
 
 
 def rename_widgets(widgets):
@@ -30,7 +30,9 @@ def rename_widgets(widgets):
 def setup_about_dialog(dialog):
     dialog.set_title(f"About {NAME}")
     dialog.set_program_name(NAME)
-    dialog.set_comments("A drop-down terminal for macOS, based on Guake")
+    dialog.set_comments(
+        f"A drop-down terminal for {'macOS' if IS_MACOS else 'Linux'}, based on Guake"
+    )
     dialog.set_website(WEBSITE)
     dialog.set_website_label(WEBSITE)
     dialog.set_copyright(f"Guake, https://guake.github.io\n{dialog.get_copyright()}")

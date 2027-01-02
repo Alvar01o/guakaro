@@ -9,14 +9,14 @@ you can register the following snippet in your window manager
 
 .. code-block:: bash
 
-    dbus-send --type=method_call --dest=org.guake3.RemoteControl \
-        /org/guake3/RemoteControl org.guake3.RemoteControl.show_hide
+    dbus-send --type=method_call --dest=org.guakaro.RemoteControl \
+        /org/guakaro/RemoteControl org.guakaro.RemoteControl.show_hide
 
 You can use the simpler:
 
 .. code-block:: bash
 
-    guake-toggle
+    guakaro-toggle
 
 Please note the command `guake -t` will also toggle Guake but since it initialize a bit more than just
 necessary, it can be slower that the two previous commands.
@@ -30,7 +30,7 @@ For more context, see issue #1041.
 
 The workaround is setting a manual keybinding as described above.
 On Fedora 26, for example, this can be accomplished by going to *Settings > Keyboard* and
-adding a new custom shortcut to execute :code:`guake-toggle`.
+adding a new custom shortcut to execute :code:`guakaro-toggle`.
 
 Note for Archlinux users
 ------------------------

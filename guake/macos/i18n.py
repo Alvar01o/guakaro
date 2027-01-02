@@ -2,11 +2,11 @@
 """Translations. Python is not linked to libintl on macOS, but GTK is."""
 
 import os
-import re
 
 from ctypes import c_char_p
 
 from guake.macos.libraries import load_library
+from guake.naming import rename
 
 _libintl = load_library("libintl.8.dylib")
 for _name in ("gettext", "textdomain", "bindtextdomain", "bind_textdomain_codeset"):
@@ -15,11 +15,6 @@ _libintl.libintl_gettext.argtypes = [c_char_p]
 _libintl.libintl_textdomain.argtypes = [c_char_p]
 _libintl.libintl_bindtextdomain.argtypes = [c_char_p, c_char_p]
 _libintl.libintl_bind_textdomain_codeset.argtypes = [c_char_p, c_char_p]
-
-
-def rename(text):
-    """Change the name of the application, but not the commands and files called "guake"."""
-    return re.sub(r"\bGuake\b", "Guakaro", text) if text else text
 
 
 def gettext(message):

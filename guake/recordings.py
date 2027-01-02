@@ -28,7 +28,7 @@ def folder():
     if IS_MACOS:
         return support_dir() / "Recordings"
     data = os.environ.get("XDG_DATA_HOME") or "~/.local/share"
-    return Path(data, "guake", "recordings").expanduser()
+    return Path(data, "guakaro", "recordings").expanduser()
 
 
 def create_folder():

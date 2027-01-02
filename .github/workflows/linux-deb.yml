@@ -1,0 +1,88 @@
+name: Linux package
+
+# Builds the .deb for Ubuntu and Debian, tries it in clean Ubuntu 22.04 and 24.04 (with the Guake of
+# the distribution installed next to it) and, for a tag like linux-v0.6.0, publishes it. It does
+# not run for the changes of the Mac, and the tags linux-v* are ignored by the versions of the rest.
+
+on:
+  push:
+    tags: ["linux-v*"]
+  pull_request:
+    paths:
+      - "scripts/linux/**"
+      - ".github/workflows/linux-deb.yml"
+      - "setup.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "version=${GITHUB_REF_NAME#linux-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0.dev${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends python3-pip python3-setuptools \
+            python3-wheel gettext libglib2.0-bin make dpkg-dev
+      - run: scripts/linux/make-deb.sh "${{ steps.version.outputs.version }}" dist
+      - run: dpkg-deb --info dist/*.deb && dpkg-deb --contents dist/*.deb | head -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: deb
+      - run: |
+          docker run --rm -v "$PWD":/repo:ro -v "$PWD/deb":/deb:ro ${{ matrix.image }} \
+            sh -c 'cp -a /repo /tmp/repo && /tmp/repo/scripts/linux/test-deb.sh /deb/*.deb with-guake'
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: deb
+      - run: |
+          version="${{ needs.build.outputs.version }}"
+          cd deb && sha256sum *.deb > SHA256SUMS && cd ..
+          gh release create "$GITHUB_REF_NAME" deb/*.deb deb/SHA256SUMS \
+            --title "Guakaro $version for Linux (Ubuntu and Debian)" \
+            --notes-file "docs/release-notes/linux-$version.md" \
+            --latest=false --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Guakaro Preferences
+Comment=Configure your Guakaro sessions
+TryExec=guakaro
+Exec=guakaro -p
+Icon=guakaro
+Type=Application
+StartupNotify=true
+Categories=GTK;GNOME;Settings;X-GNOME-PersonalSettings;
+Keywords=Terminal;Utility;
+X-Desktop-File-Install-Version=0.15
